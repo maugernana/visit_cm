@@ -1,0 +1,12 @@
+<header class="bg-white shadow-md p-4">
+    <div class="flex justify-between items-center">
+        <div class="flex items-center">
+            <img src="{% static 'images/icons/logo.png' %}" alt="VisitCM Logo" class="h-10">
+            <span class="text-xl font-bold ml-2">VisitCM</span>
+        </div>
+        <div class="flex items-center">
+            <span class="mr-4">Bonjour, {{ user.username }}</span>
+            <img src="{% if user.profile_image %}{{ user.profile_image.url }}{% else %}{% static 'images/profile.jpg' %}{% endif %}" alt="Profile" class="h-10 w-10 rounded-full">
+        </div>
+    </div>
+</header>

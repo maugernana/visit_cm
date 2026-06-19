@@ -1,0 +1,34 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Réservations - VisitCM{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">Mes Réservations</h1>
+<div class="overflow-x-auto">
+    <table class="min-w-full bg-white shadow-lg rounded-lg">
+        <thead>
+            <tr class="bg-gray-200">
+                <th class="px-4 py-2">Destination</th>
+                <th class="px-4 py-2">Date</th>
+                <th class="px-4 py-2">Statut</th>
+                <th class="px-4 py-2">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for booking in bookings %}
+            <tr class="border-b">
+                <td class="px-4 py-2">{{ booking.destination.name }}</td>
+                <td class="px-4 py-2">{{ booking.date }}</td>
+                <td class="px-4 py-2">
+                    <span class="px-2 py-1 text-sm rounded-full bg-emerald-100 text-emerald-700">{{ booking.status }}</span>
+                </td>
+                <td class="px-4 py-2">
+                    <a href="#" class="text-blue-600 hover:text-blue-800">Modifier</a>
+                    <a href="#" class="text-red-600 hover:text-red-800 ml-2">Annuler</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

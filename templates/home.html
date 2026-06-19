@@ -1,0 +1,269 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}VisitCM - Tourisme Virtuel au Cameroun{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+
+    <!-- ==================== NAVBAR ==================== -->
+    <header class="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-6 py-5">
+            <div class="flex justify-between items-center">
+                <a href="/" class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-gradient-to-br from-emerald-600 to-blue-600 rounded-2xl flex items-center justify-center text-4xl shadow-lg animate-bounce">
+                        🇨🇲
+                    </div>
+                    <div class="font-bold text-2xl">
+                        Visit<span class="text-emerald-600">CM</span>
+                    </div>
+                </a>
+
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-700">
+                    <a href="#destinations" class="hover:text-emerald-600 transition-colors">Destinations</a>
+                    <a href="#virtual" class="hover:text-emerald-600 transition-colors">Visites 360°</a>
+                    <a href="#why" class="hover:text-emerald-600 transition-colors">Pourquoi le Cameroun ?</a>
+                    <a href="#guides" class="hover:text-emerald-600 transition-colors">Guides Locaux</a>
+                </nav>
+
+                <div class="flex items-center gap-4">
+                    <a href="{% url 'connexion' %}" class="px-6 py-3 text-sm font-semibold text-gray-700 hover:text-gray-900">
+                        Se connecter
+                    </a>
+                    <a href="{% url 'register' %}" 
+                       class="px-7 py-3 bg-gradient-to-br from-emerald-600 to-blue-600 hover:from-emerald-700 hover:to-blue-700 text-white font-semibold rounded-xl transition-all hover:scale-105 shadow-lg">
+                        S'inscrire
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="relative h-screen overflow-hidden">
+        <div id="hero-slider" class="absolute inset-0">
+            <div class="hero-slide absolute inset-0 bg-cover bg-center" 
+                 style="background-image: url('{% static 'images/rénufication.jpg' %}')"></div>
+            <div class="hero-slide absolute inset-0 bg-cover bg-center opacity-0" 
+                 style="background-image: url('{% static 'images/lobe.jpg' %}')"></div>
+            <div class="hero-slide absolute inset-0 bg-cover bg-center opacity-0" 
+                 style="background-image: url('{% static 'images/kribi.jpg' %}')"></div>
+            <div class="hero-slide absolute inset-0 bg-cover bg-center opacity-0" 
+                 style="background-image: url('{% static 'images/waza.jpg' %}')"></div>
+            <div class="hero-slide absolute inset-0 bg-cover bg-center opacity-0" 
+                 style="background-image: url('{% static 'images/bamoun.jpg' %}')"></div>
+            <div class="hero-slide absolute inset-0 bg-cover bg-center opacity-0" 
+                 style="background-image: url('{% static 'images/case_waza.jpg' %}')"></div>
+            <div class="hero-slide absolute inset-0 bg-cover bg-center opacity-0" 
+                 style="background-image: url('{% static 'images/mamiwata.jpg' %}')"></div>
+        </div>
+
+        <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-black/60 to-black/80 z-10"></div>
+
+        <div class="relative z-20 h-full flex items-center justify-center text-center px-6">
+            <div class="max-w-5xl" data-aos="fade-up">
+                <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-6 py-3 rounded-full text-white mb-6 text-sm">
+                    <span class="relative flex h-3 w-3">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                    </span>
+                    AFRIQUE EN MINIATURE • 360°
+                </div>
+
+                <h1 class="text-5xl md:text-7xl font-bold text-white leading-tight tracking-tighter mb-6" data-aos="fade-up" data-aos-delay="100">
+                    Découvrez le Cameroun<br>
+                    <span class="bg-gradient-to-br from-emerald-400 to-blue-400 bg-clip-text text-transparent">en réalité virtuelle</span>
+                </h1>
+
+                <p class="text-xl text-gray-200 max-w-2xl mx-auto mb-10" data-aos="fade-up" data-aos-delay="300">
+                    Plongez dans "l'Afrique en miniature" : montagnes mythiques, cascades uniques, 
+                    savanes sauvages et cultures riches en immersion totale.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-4 justify-center" data-aos="fade-up" data-aos-delay="500">
+                    <a href="#destinations" 
+                       class="px-10 py-4 bg-gradient-to-br from-emerald-600 to-blue-600 hover:from-emerald-700 hover:to-blue-700 text-white rounded-xl font-semibold text-lg transition-all hover:scale-105 shadow-lg">
+                        Explorer les Destinations
+                    </a>
+                    <a href="{% url 'register' %}" 
+                       class="px-10 py-4 border-2 border-white text-white hover:bg-white hover:text-gray-900 rounded-xl font-semibold text-lg transition-all shadow-lg">
+                        Commencer l'Aventure
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Stats -->
+        <div class="absolute bottom-16 left-1/2 -translate-x-1/2 hidden lg:flex gap-8 text-white z-30">
+            <div class="text-center" data-aos="fade-up" data-aos-delay="700">
+                <div class="text-4xl font-bold">4095m</div>
+                <div class="text-sm opacity-75">Mont Cameroun</div>
+            </div>
+            <div class="text-center" data-aos="fade-up" data-aos-delay="800">
+                <div class="text-4xl font-bold">10</div>
+                <div class="text-sm opacity-75">Régions</div>
+            </div>
+            <div class="text-center" data-aos="fade-up" data-aos-delay="900">
+                <div class="text-4xl font-bold">200+</div>
+                <div class="text-sm opacity-75">Espèces animales</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== ABOUT PLATFORM ==================== -->
+    <section class="py-24 bg-gradient-to-b from-white to-gray-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-8" data-aos="fade-right">
+                    <h2 class="text-4xl font-bold text-gray-900">
+                        Explorez le Cameroun<br>
+                        <span class="text-emerald-600">comme jamais auparavant</span>
+                    </h2>
+                    <p class="text-gray-600 text-lg">
+                        VisitCM révolutionne votre expérience de voyage avec des visites virtuelles immersives en 360°.
+                        Découvrez les merveilles du Cameroun depuis le confort de votre maison ou préparez votre voyage en
+                        explorant les lieux en avant-première.
+                    </p>
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-8 h-8 flex items-center justify-center bg-emerald-50 rounded-full">
+                                <span class="text-emerald-600">✓</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-900">Visites guidées virtuelles</h4>
+                                <p class="text-gray-600">Accédez à des visites guidées interactives avec des experts locaux</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-8 h-8 flex items-center justify-center bg-emerald-50 rounded-full">
+                                <span class="text-emerald-600">✓</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-900">Expérience immersive</h4>
+                                <p class="text-gray-600">Explorez les destinations en réalité virtuelle 360°</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-8 h-8 flex items-center justify-center bg-emerald-50 rounded-full">
+                                <span class="text-emerald-600">✓</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-900">Planification de voyage</h4>
+                                <p class="text-gray-600">Organisez votre voyage réel en explorant virtuellement les destinations</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative" data-aos="fade-left">
+                    <div class="absolute inset-0 bg-gradient-to-br from-emerald-500 to-blue-500 rounded-3xl transform rotate-6"></div>
+                    <div class="relative bg-white rounded-3xl overflow-hidden shadow-2xl">
+                        <img src="{% static 'images/bami.jpg' %}" alt="Platform Features" class="w-full">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== DESTINATIONS ==================== -->
+    <section id="destinations" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-4xl font-bold text-gray-900">Destinations Incontournables</h2>
+                <p class="text-gray-600 mt-4 text-lg">Les joyaux du Cameroun à explorer en réalité virtuelle</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="group bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all hover:-translate-y-4" data-aos="fade-up">
+                    <div class="h-80 bg-cover bg-center relative" style="background-image: url('{% static 'images/lobe.jpg' %}')">
+                        <div class="absolute top-4 right-4 bg-black/60 text-white text-xs px-3 py-1 rounded-full">Sud</div>
+                    </div>
+                    <div class="p-8">
+                        <h3 class="text-2xl font-bold mb-3">Chutes de la Lobé</h3>
+                        <p class="text-gray-600">La seule cascade au monde qui se jette directement dans l'océan Atlantique. Un spectacle unique.</p>
+                        <div class="mt-6 flex items-center text-emerald-600 font-medium gap-2 group-hover:gap-3 transition-all">
+                            Découvrir en 360° <span class="text-xl">→</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="group bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all hover:-translate-y-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="h-80 bg-cover bg-center relative" style="background-image: url('{% static 'images/mont.jpg' %}')">
+                        <div class="absolute top-4 right-4 bg-black/60 text-white text-xs px-3 py-1 rounded-full">Ouest</div>
+                    </div>
+                    <div class="p-8">
+                        <h3 class="text-2xl font-bold mb-3">Mont Cameroun</h3>
+                        <p class="text-gray-600">Le plus haut sommet d'Afrique de l'Ouest (4 095 m). Un géant vivant.</p>
+                        <div class="mt-6 flex items-center text-emerald-600 font-medium gap-2 group-hover:gap-3 transition-all">
+                            Randonnée Virtuelle <span class="text-xl">→</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="group bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all hover:-translate-y-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="h-80 bg-cover bg-center relative" style="background-image: url('{% static 'images/waza.jpg' %}')">
+                        <div class="absolute top-4 right-4 bg-black/60 text-white text-xs px-3 py-1 rounded-full">Extrême-Nord</div>
+                    </div>
+                    <div class="p-8">
+                        <h3 class="text-2xl font-bold mb-3">Parc National de Waza</h3>
+                        <p class="text-gray-600">Lions, éléphants, girafes... Un safari inoubliable au cœur de la savane.</p>
+                        <div class="mt-6 flex items-center text-emerald-600 font-medium gap-2 group-hover:gap-3 transition-all">
+                            Safari Virtuel <span class="text-xl">→</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== POURQUOI LE CAMEROUN ? ==================== -->
+    <section id="why" class="py-24 bg-gray-900 text-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-4xl font-bold">Pourquoi visiter le Cameroun ?</h2>
+                <p class="text-emerald-400 mt-4 text-lg">L'Afrique en miniature</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-10">
+                <div class="text-center" data-aos="fade-up" data-aos-delay="100">
+                    <div class="text-6xl mb-6">🏔️</div>
+                    <h3 class="text-2xl font-semibold mb-3">Diversité Paysagère</h3>
+                    <p class="text-gray-400">Montagnes, plages, savanes, forêts tropicales et volcans actifs.</p>
+                </div>
+                <div class="text-center" data-aos="fade-up" data-aos-delay="200">
+                    <div class="text-6xl mb-6">🌍</div>
+                    <h3 class="text-2xl font-semibold mb-3">250 Ethnies</h3>
+                    <p class="text-gray-400">Une richesse culturelle exceptionnelle avec plus de 250 groupes ethniques.</p>
+                </div>
+                <div class="text-center" data-aos="fade-up" data-aos-delay="300">
+                    <div class="text-6xl mb-6">🦒</div>
+                    <h3 class="text-2xl font-semibold mb-3">Biodiversité</h3>
+                    <p class="text-gray-400">Plus de 900 espèces d'oiseaux et une faune exceptionnelle.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<!-- Scripts -->
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script>
+    AOS.init({
+        duration: 1000,
+        once: true,
+        offset: 80
+    });
+
+    // Hero Slider
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.hero-slide');
+
+    function nextSlide() {
+        slides[currentSlide].classList.add('opacity-0');
+        currentSlide = (currentSlide + 1) % slides.length;
+        slides[currentSlide].classList.remove('opacity-0');
+    }
+
+    setInterval(nextSlide, 5000);
+</script>
+{% endblock %}

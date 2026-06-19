@@ -1,0 +1,590 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tableau de Bord - VisitCM{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-100">
+    <!-- Sidebar -->
+    <div class="fixed inset-y-0 left-0 w-64 bg-white shadow-lg overflow-y-auto">
+        <div class="flex items-center justify-center h-16 bg-emerald-600">
+            <span class="text-white text-2xl font-bold">VisitCM</span>
+        </div>
+        <nav class="mt-6">
+            <a href="{% url 'core:dashboard' %}" class="flex items-center px-6 py-2 text-emerald-700 bg-emerald-50 border-r-4 border-emerald-600 font-medium">
+                <span class="mr-3">📊</span>
+                Tableau de bord
+            </a>
+            <a href="{% url 'core:visite_virtuelle' %}" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">🗺️</span>
+                Visite virtuelle
+            </a>
+            <a href="{% url 'core:plats' %}" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">🍲</span>
+                Plats camerounais
+            </a>
+            <a href="{% url 'core:reservation' %}" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">📅</span>
+                Réservations
+            </a>
+            <a href="{% url 'core:mes_reservations' %}" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">📋</span>
+                Mes réservations
+            </a>
+            <a href="{% url 'core:planification_voyage' %}" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">✈️</span>
+                Planifier un voyage
+            </a>
+            <a href="#" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">🔔</span>
+                Notifications
+            </a>
+            <a href="#" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">⚙️</span>
+                Paramètres
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="ml-64 p-8">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800">Tableau de Bord</h1>
+                <p class="text-sm text-gray-500 mt-1">Votre espace personnel de découverte du Cameroun</p>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a href="{% url 'core:reservation' %}" class="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 font-medium shadow-sm">
+                    Nouvelle Réservation
+                </a>
+                <div class="relative">
+                    <button class="text-gray-600 hover:text-gray-800">
+                        <span class="text-2xl">🔔</span>
+                        <span class="absolute top-0 right-0 bg-red-500 text-white text-xs px-1 rounded-full">0</span>
+                    </button>
+                </div>
+                <div class="flex items-center">
+                    <img src="{% static 'images/avatar.jpg' %}" alt="Avatar" class="w-10 h-10 rounded-full border-2 border-emerald-100">
+                    <span class="ml-2 text-gray-700 font-medium">{{ user.full_name }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bienvenue avec Animation -->
+        <div class="bg-white p-6 rounded-lg shadow-lg mb-8 animate-fade-in tricolor-top">
+            <h2 class="text-2xl font-bold text-gray-800">Bienvenue, {{ user.first_name }} !</h2>
+            <p class="text-gray-600">Nous sommes ravis de vous revoir. Explorez les destinations touristiques du Cameroun en réalité virtuelle, ou cliquez sur une région de la carte ci-dessous pour commencer.</p>
+        </div>
+
+        <!-- Barre de recherche -->
+        <div class="bg-white p-5 rounded-lg shadow-lg mb-8">
+            <div class="flex items-center justify-between mb-1">
+                <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide">Recherche rapide</h3>
+            </div>
+            <div class="flex gap-3 mt-2">
+                <div class="relative flex-1">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg">🔍</span>
+                    <input type="text" id="search-input"
+                           placeholder="Rechercher un site touristique, un événement culturel ou un plat camerounais (ex : Kribi, Ngondo, Ndolé...)"
+                           class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm">
+                </div>
+                <button id="search-clear" class="hidden px-4 py-3 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 text-sm font-medium whitespace-nowrap">
+                    ✕ Effacer
+                </button>
+            </div>
+
+            <!-- Résultats de recherche -->
+            <div id="search-results-wrap" class="hidden mt-5">
+                <div class="flex items-center justify-between mb-3">
+                    <p class="text-sm text-gray-500" id="search-results-count"></p>
+                    <div class="flex items-center gap-3 text-xs text-gray-500">
+                        <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Site (vidéo)</span>
+                        <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500"></span> Événement</span>
+                        <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500"></span> Plat</span>
+                    </div>
+                </div>
+                <div id="search-results" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+            </div>
+        </div>
+
+        <div id="dashboard-main-sections">
+            <!-- Carte interactive + culture -->
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-8">
+                <div class="lg:col-span-3 bg-white p-6 rounded-lg shadow-xl border border-gray-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-semibold text-gray-800">Carte du Cameroun</h3>
+                        <a href="{% url 'core:visite_virtuelle' %}" class="text-emerald-600 text-sm font-medium hover:underline">Carte complète →</a>
+                    </div>
+
+                    <!-- FIX: Application de styles stricts de hauteurs pour Leaflet -->
+                    <div id="cameroon-map" class="w-full rounded-lg overflow-hidden shadow-md border border-gray-200" style="height: 520px; min-height: 520px; z-index: 1;"></div>
+
+                    <p class="text-xs text-gray-500 mt-3 text-center">
+                        Cliquez directement sur un point pour démarrer votre visite virtuelle
+                    </p>
+                </div>
+
+                <!-- Description culturelle -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-lg shadow-lg border border-gray-100">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3">L'Afrique en miniature</h3>
+                    <p class="text-gray-600 mb-3">
+                        Le Cameroun doit son surnom d'« Afrique en miniature » à la diversité de ses paysages :
+                        blanches atlantiques au sud, forêt équatoriale à l'est, savane et massifs montagneux au nord,
+                        sans oublier le Mont Cameroun, point culminant d'Afrique de l'Ouest et d'Afrique centrale.
+                    </p>
+                    <p class="text-gray-600 mb-3">
+                        Le pays compte plus de 250 groupes ethniques et autant de langues locales, aux côtés du français
+                        et de l'anglais, langues officielles. Cette diversité se retrouve dans la musique (makossa, bikutsi),
+                        la gastronomie (ndolé, achu, poisson braisé) et l'artisanat des chefferies traditionnelles,
+                        comme le palais des rois bamoun à Foumban.
+                    </p>
+                    <div class="flex flex-wrap gap-2 mt-4">
+                        <span class="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full text-sm">🎶 Makossa &amp; Bikutsi</span>
+                        <span class="px-3 py-1 bg-red-50 text-red-700 rounded-full text-sm">🍲 Ndolé &amp; Achu</span>
+                        <span class="px-3 py-1 bg-yellow-50 text-yellow-700 rounded-full text-sm">🏯 Chefferies traditionnelles</span>
+                        <span class="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full text-sm">🌍 10 régions, 1 pays</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Destinations Touristiques -->
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-semibold text-gray-800">Destinations à l'honneur</h2>
+                <a href="{% url 'core:visite_virtuelle' %}" class="text-emerald-600 text-sm font-medium hover:underline">Voir toutes les régions →</a>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <div class="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow">
+                    <img src="{% static 'images/kribi.jpg' %}" alt="Kribi" class="w-full h-48 object-cover rounded-lg mb-4">
+                    <h3 class="text-xl font-semibold text-gray-800">Kribi</h3>
+                    <p class="text-gray-600">Plages paradisiaques et chutes de la Lobé.</p>
+                    <div class="mt-4 flex gap-2">
+                        <a href="{% url 'core:visite_virtuelle' %}?site=kribi" class="flex-1 text-center bg-gray-100 text-gray-700 px-3 py-2 rounded-lg hover:bg-gray-200 text-sm font-medium">
+                            Visite virtuelle 🕶️
+                        </a>
+                        <a href="{% url 'core:reservation' %}?site=kribi" class="flex-1 text-center bg-emerald-600 text-white px-3 py-2 rounded-lg hover:bg-emerald-700 text-sm font-medium">
+                            Réserver
+                        </a>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow">
+                    <img src="{% static 'images/mont.jpg' %}" alt="Mont Cameroun" class="w-full h-48 object-cover rounded-lg mb-4">
+                    <h3 class="text-xl font-semibold text-gray-800">Mont Cameroun</h3>
+                    <p class="text-gray-600">Le point culminant de l'Afrique centrale.</p>
+                    <div class="mt-4 flex gap-2">
+                        <a href="{% url 'core:visite_virtuelle' %}?site=mont-cameroun" class="flex-1 text-center bg-gray-100 text-gray-700 px-3 py-2 rounded-lg hover:bg-gray-200 text-sm font-medium">
+                            Visite virtuelle 🕶️
+                        </a>
+                        <a href="{% url 'core:reservation' %}?site=mont-cameroun" class="flex-1 text-center bg-emerald-600 text-white px-3 py-2 rounded-lg hover:bg-emerald-700 text-sm font-medium">
+                            Réserver
+                        </a>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow">
+                    <img src="{% static 'images/waza.jpg' %}" alt="Parc de Waza" class="w-full h-48 object-cover rounded-lg mb-4">
+                    <h3 class="text-xl font-semibold text-gray-800">Parc de Waza</h3>
+                    <p class="text-gray-600">Safari dans la savane camerounaise.</p>
+                    <div class="mt-4 flex gap-2">
+                        <a href="{% url 'core:visite_virtuelle' %}?site=waza" class="flex-1 text-center bg-gray-100 text-gray-700 px-3 py-2 rounded-lg hover:bg-gray-200 text-sm font-medium">
+                            Visite virtuelle 🕶️
+                        </a>
+                        <a href="{% url 'core:reservation' %}?site=waza" class="flex-1 text-center bg-emerald-600 text-white px-3 py-2 rounded-lg hover:bg-emerald-700 text-sm font-medium">
+                            Réserver
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Saveurs du Cameroun -->
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-semibold text-gray-800">Saveurs du Cameroun</h2>
+                <a href="{% url 'core:plats' %}" class="text-emerald-600 text-sm font-medium hover:underline">Tous les plats →</a>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow">
+                    <img src="{% static 'images/ndole.jpg' %}" alt="Ndolé" class="w-full h-48 object-cover rounded-lg mb-4">
+                    <h3 class="text-xl font-semibold text-gray-800">Ndolé</h3>
+                    <p class="text-gray-600">Le plat national, à base de feuilles de ndolé et d'arachides.</p>
+                    <div class="mt-4">
+                        <a href="{% url 'core:plats' %}?plat=ndole" class="block text-center bg-red-50 text-red-700 px-3 py-2 rounded-lg hover:bg-red-100 text-sm font-medium">
+                            En savoir plus →
+                        </a>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow">
+                    <img src="{% static 'images/achu.jpg' %}" alt="Achu" class="w-full h-48 object-cover rounded-lg mb-4">
+                    <h3 class="text-xl font-semibold text-gray-800">Achu</h3>
+                    <p class="text-gray-600">Taro pilé nappé d'une sauce jaune épicée, spécialité du Nord-Ouest.</p>
+                    <div class="mt-4">
+                        <a href="{% url 'core:plats' %}?plat=achu" class="block text-center bg-red-50 text-red-700 px-3 py-2 rounded-lg hover:bg-red-100 text-sm font-medium">
+                            En savoir plus →
+                        </a>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow">
+                    <img src="{% static 'images/poison braise.jpg' %}" alt="Poisson braisé" class="w-full h-48 object-cover rounded-lg mb-4">
+                    <h3 class="text-xl font-semibold text-gray-800">Poisson braisé</h3>
+                    <p class="text-gray-600">Grillé au feu de bois, servi avec miondo et sauce pimentée.</p>
+                    <div class="mt-4">
+                        <a href="{% url 'core:plats' %}?plat=poisson-braise" class="block text-center bg-red-50 text-red-700 px-3 py-2 rounded-lg hover:bg-red-100 text-sm font-medium">
+                            En savoir plus →
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mes prochaines réservations -->
+            <div class="bg-white p-6 rounded-lg shadow-lg mb-8">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-semibold text-gray-800">Mes prochaines réservations</h3>
+                    <a href="{% url 'core:mes_reservations' %}" class="text-emerald-600 text-sm font-medium hover:underline">Tout voir →</a>
+                </div>
+                {% if reservations %}
+                <div class="divide-y divide-gray-100">
+                    {% for reservation in reservations|slice:":3" %}
+                    <div class="flex items-center justify-between py-3">
+                        <div>
+                            <p class="font-medium text-gray-800">{{ reservation.site_name }}</p>
+                            <p class="text-sm text-gray-500">{{ reservation.date_arrivee }} → {{ reservation.date_depart }}</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-medium
+                            {% if reservation.statut == 'confirmee' %}bg-emerald-100 text-emerald-700
+                            {% elif reservation.statut == 'en_attente' %}bg-yellow-100 text-yellow-700
+                            {% else %}bg-red-100 text-red-700{% endif %}">
+                            {{ reservation.get_statut_display }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-gray-500 text-sm">Vous n'avez pas encore de réservation. <a href="{% url 'core:visite_virtuelle' %}" class="text-emerald-600 hover:underline">Explorez une région</a> pour commencer.</p>
+                {% endif %}
+            </div>
+        </div><!-- /#dashboard-main-sections -->
+
+        <!-- Icône IA -->
+        <div class="fixed bottom-8 right-8 z-40">
+            <button class="bg-emerald-600 text-white p-4 rounded-full shadow-lg hover:bg-emerald-700 transition-transform transform hover:scale-110">
+                <span class="text-2xl">🤖</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal vidéo -->
+<div id="site-video-modal" class="fixed inset-0 bg-black/90 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-xl overflow-hidden max-w-3xl w-full shadow-2xl">
+        <div class="relative bg-gray-900" id="site-video-wrap">
+            <video id="site-video" class="w-full h-80 object-cover" controls playsinline></video>
+            <div id="site-video-fallback" class="hidden absolute inset-0 flex-col items-center justify-center text-white text-center p-6 bg-cover bg-center">
+                <p class="text-4xl mb-2">🎥</p>
+                <p class="text-sm max-w-xs">Vidéo de présentation bientôt disponible pour ce site.</p>
+            </div>
+            <span class="absolute top-3 left-3 bg-black/60 text-white text-xs px-2 py-1 rounded-full">🎥 Vlog de visite</span>
+            <button id="site-video-close" class="absolute top-3 right-3 bg-black/60 text-white w-8 h-8 rounded-full hover:bg-black/80">✕</button>
+        </div>
+        <div class="p-6">
+            <h3 class="text-xl font-bold text-gray-800" id="site-video-title"></h3>
+            <p class="text-xs text-gray-500 mt-1" id="site-video-region"></p>
+            <p class="text-gray-600 mt-3 text-sm" id="site-video-desc"></p>
+            <div class="flex justify-end mt-5">
+                <a id="site-video-reserve" href="#" class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm font-medium">Réserver cette visite</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal d'informations génériques -->
+<div id="info-modal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-xl overflow-hidden max-w-lg w-full shadow-2xl">
+        <div class="relative h-60 bg-gray-900 overflow-hidden" id="info-image-wrap">
+            <img id="info-image" src="" alt="" class="w-full h-full object-cover">
+            <span class="absolute top-3 left-3 text-white text-xs px-2 py-1 rounded-full" id="info-badge"></span>
+            <button id="info-close" class="absolute top-3 right-3 bg-black/60 text-white w-8 h-8 rounded-full hover:bg-black/80">✕</button>
+        </div>
+        <div class="p-6">
+            <h3 class="text-xl font-bold text-gray-800" id="info-title"></h3>
+            <p class="text-sm text-gray-500 mt-1" id="info-meta"></p>
+            <p class="text-gray-600 mt-3 text-sm leading-relaxed" id="info-text"></p>
+            <div class="mt-5" id="info-recipe-link-wrap"></div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .animate-fade-in { animation: fadeIn 1s ease-in-out; }
+    .tricolor-top {
+        border-top: 4px solid transparent;
+        border-image: linear-gradient(to right, #059669 0 33%, #dc2626 33% 66%, #facc15 66% 100%) 1;
+    }
+    #site-video-fallback.flex-shown { display: flex; }
+    #site-video-modal.flex, #info-modal.flex { display: flex; }
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var STATIC_BASE = "{% static '' %}";
+
+    var map = L.map('cameroon-map', {
+        zoomControl: true,
+        scrollWheelZoom: true
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    setTimeout(function() {
+        map.invalidateSize();
+    }, 250);
+
+    fetch("{% static 'json/cameroun.json' %}")
+        .then(response => {
+            if(!response.ok) throw new Error("Fichier GeoJSON introuvable");
+            return response.json();
+        })
+        .then(data => {
+            const camerounLayer = L.geoJSON(data, {
+                style: {
+                    color: '#009639',
+                    weight: 3,
+                    fillColor: '#009639',
+                    fillOpacity: 0.1
+                }
+            }).addTo(map);
+
+            map.fitBounds(camerounLayer.getBounds());
+            ajouterRegions();
+        })
+        .catch(error => {
+            console.warn("Repli activé suite à une erreur GeoJSON :", error);
+            map.setView([5.7, 12.5], 6);
+            ajouterRegions();
+        });
+
+    function ajouterRegions() {
+        const regions = [
+            {name:"Extrême-Nord", coords:[10.5,14.8], regionKey:"extreme-nord"},
+            {name:"Nord", coords:[9.0,13.5], regionKey:"nord"},
+            {name:"Adamaoua", coords:[6.8,13.0], regionKey:"adamaoua"},
+            {name:"Est", coords:[5.5,14.0], regionKey:"est"},
+            {name:"Centre", coords:[4.5,11.5], regionKey:"centre"},
+            {name:"Sud", coords:[3.0,11.5], regionKey:"sud"},
+            {name:"Littoral", coords:[4.0,9.7], regionKey:"littoral"},
+            {name:"Sud-Ouest", coords:[4.5,9.0], regionKey:"sud-ouest"},
+            {name:"Ouest", coords:[5.5,10.0], regionKey:"ouest"},
+            {name:"Nord-Ouest", coords:[6.0,10.2], regionKey:"nord-ouest"}
+        ];
+
+        regions.forEach(region => {
+            const marker = L.marker(region.coords).addTo(map);
+            marker.bindPopup(`
+                <div class="text-center p-1">
+                    <b class="text-sm block mb-1">${region.name}</b>
+                    <a href="{% url 'core:visite_virtuelle' %}?region=${region.regionKey}" class="inline-block bg-emerald-600 text-white text-xs px-2 py-1 rounded hover:bg-emerald-700">
+                        Visite Virtuelle →
+                    </a>
+                </div>
+            `);
+        });
+    }
+
+    var SITES = [
+        { id: 'kribi', name: 'Kribi & Chutes de la Lobé', region: 'Sud', desc: "Réputée pour ses plages de sable fin bordées de cocotiers, Kribi est l'une des principales stations balnéaires du Cameroun.", image: STATIC_BASE + 'images/kribi.jpg', video: STATIC_BASE + 'videos/kribi.mp4' },
+        { id: 'mont-cameroun', name: 'Mont Cameroun', region: 'Sud-Ouest', desc: "Volcan actif culminant à plus de 4 000 mètres d'altitude, le Mont Cameroun est le point culminant d'Afrique centrale.", image: STATIC_BASE + 'images/mont.jpg', video: STATIC_BASE + 'videos/mont-cameroun.mp4' },
+        { id: 'waza', name: 'Parc national de Waza', region: 'Extrême-Nord', desc: "Classé réserve de biosphère par l'UNESCO, le parc national de Waza s'étend sur la savane de l'Extrême-Nord.", image: STATIC_BASE + 'images/waza.jpg', video: STATIC_BASE + 'videos/waza.mp4' }
+    ];
+
+    var EVENEMENTS = [
+        { id: 'ngondo', name: 'Ngondo', region: 'Littoral', periode: 'Décembre', desc: "Festival annuel emblématique du peuple Sawa, célébré sur les rives du fleuve Wouri à Douala.", image: STATIC_BASE + 'images/ngondo.jpg' }
+    ];
+
+    var PLATS = [
+        { id: 'ndole', name: 'Ndolé', region: 'National', desc: "Considéré comme le plat national du Cameroun, le ndolé associe des feuilles de ndolé à des arachides pilées.", image: STATIC_BASE + 'images/ndole.jpg' },
+        { id: 'achu', name: 'Achu', region: 'Nord-Ouest', desc: "Taro pilé nappé d'une sauce jaune épicée, spécialité traditionnelle du Nord-Ouest.", image: STATIC_BASE + 'images/achu.jpg' },
+        { id: 'poisson-braise', name: 'Poisson braisé', region: 'Littoral', desc: "Poisson grillé au feu de bois, servi avec miondo et une sauce pimentée.", image: STATIC_BASE + 'images/poison braise.jpg' }
+    ];
+
+    var siteVideoModal = document.getElementById('site-video-modal');
+    var siteVideo = document.getElementById('site-video');
+    var siteVideoFallback = document.getElementById('site-video-fallback');
+    var siteVideoClose = document.getElementById('site-video-close');
+
+    function openSiteVideo(site) {
+        document.getElementById('site-video-title').textContent = site.name;
+        document.getElementById('site-video-region').textContent = '📍 ' + site.region;
+        document.getElementById('site-video-desc').textContent = site.desc;
+        document.getElementById('site-video-reserve').setAttribute('href', "{% url 'core:reservation' %}?site=" + site.id);
+
+        if (site.video) {
+            siteVideo.src = site.video;
+            siteVideo.classList.remove('hidden');
+            siteVideoFallback.classList.add('hidden');
+        } else {
+            siteVideo.classList.add('hidden');
+            siteVideoFallback.classList.remove('hidden');
+            siteVideoFallback.classList.add('flex-shown');
+        }
+
+        siteVideoModal.classList.remove('hidden');
+        siteVideoModal.classList.add('flex');
+    }
+
+    if (siteVideoClose) {
+        siteVideoClose.addEventListener('click', function() {
+            siteVideo.pause();
+            siteVideo.src = "";
+            siteVideoModal.classList.add('hidden');
+            siteVideoModal.classList.remove('flex');
+        });
+    }
+
+    var infoModal = document.getElementById('info-modal');
+    var infoClose = document.getElementById('info-close');
+
+    function openInfoModal(item, type, dotColorClass, badgeLabel) {
+        document.getElementById('info-title').textContent = item.name;
+        document.getElementById('info-meta').textContent = '📍 ' + item.region + (item.periode ? ' · 📅 ' + item.periode : '');
+        document.getElementById('info-text').textContent = item.desc || '';
+        document.getElementById('info-image').src = item.image || '';
+
+        var badge = document.getElementById('info-badge');
+        badge.textContent = badgeLabel;
+        badge.className = 'absolute top-3 left-3 text-white text-xs px-2 py-1 rounded-full ' + dotColorClass;
+
+        var linkWrap = document.getElementById('info-recipe-link-wrap');
+        linkWrap.innerHTML = '';
+        if (type === 'plat') {
+            var a = document.createElement('a');
+            a.href = "{% url 'core:plats' %}?plat=" + item.id;
+            a.className = 'inline-block bg-red-50 text-red-700 px-4 py-2 rounded-lg hover:bg-red-100 text-sm font-medium';
+            a.textContent = 'Voir la recette complète →';
+            linkWrap.appendChild(a);
+        }
+
+        infoModal.classList.remove('hidden');
+        infoModal.classList.add('flex');
+    }
+
+    if (infoClose) {
+        infoClose.addEventListener('click', function() {
+            infoModal.classList.add('hidden');
+            infoModal.classList.remove('flex');
+        });
+    }
+
+    var searchInput = document.getElementById('search-input');
+    var searchClear = document.getElementById('search-clear');
+    var searchResultsWrap = document.getElementById('search-results-wrap');
+    var searchResultsCount = document.getElementById('search-results-count');
+    var searchResults = document.getElementById('search-results');
+    var dashboardMain = document.getElementById('dashboard-main-sections');
+
+    function normalize(str) {
+        return (str || '').toString().toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function buildResultCard(item, type) {
+        var dotColorClass = type === 'site' ? 'bg-emerald-500' : (type === 'event' ? 'bg-amber-500' : 'bg-red-500');
+        var badgeLabel = type === 'site' ? 'Site' : (type === 'event' ? 'Événement' : 'Plat');
+
+        var card = document.createElement('div');
+        card.className = 'bg-white border border-gray-100 rounded-lg shadow hover:shadow-lg transition-shadow p-4 cursor-pointer text-left';
+        card.innerHTML =
+            '<div class="flex items-center gap-2 mb-2">' +
+                '<span class="inline-block w-2.5 h-2.5 rounded-full ' + dotColorClass + '"></span>' +
+                '<span class="text-xs text-gray-500">' + badgeLabel + '</span>' +
+            '</div>' +
+            '<h4 class="font-semibold text-gray-800">' + item.name + '</h4>' +
+            '<p class="text-xs text-gray-500 mt-1">📍 ' + item.region + '</p>' +
+            '<p class="text-sm text-gray-600 mt-2 line-clamp-2">' + (item.desc || '') + '</p>';
+
+        card.addEventListener('click', function () {
+            if (type === 'site') {
+                openSiteVideo(item);
+            } else {
+                openInfoModal(item, type, dotColorClass, badgeLabel);
+            }
+        });
+
+        return card;
+    }
+
+    function runSearch(rawQuery) {
+        var q = normalize(rawQuery);
+
+        if (!q) {
+            searchResultsWrap.classList.add('hidden');
+            searchClear.classList.add('hidden');
+            dashboardMain.classList.remove('hidden');
+            searchResults.innerHTML = '';
+            return;
+        }
+
+        function matches(text) {
+            return normalize(text).indexOf(q) !== -1;
+        }
+
+        var results = [];
+
+        SITES.forEach(function (s) {
+            if (matches(s.name) || matches(s.region)) results.push({ item: s, type: 'site' });
+        });
+        EVENEMENTS.forEach(function (e) {
+            if (matches(e.name) || matches(e.region) || matches(e.periode)) results.push({ item: e, type: 'event' });
+        });
+        PLATS.forEach(function (p) {
+            if (matches(p.name) || matches(p.region)) results.push({ item: p, type: 'plat' });
+        });
+
+        searchResults.innerHTML = '';
+
+        if (results.length === 0) {
+            searchResults.innerHTML = '<p class="text-sm text-gray-500 md:col-span-3">Aucun résultat pour « ' + rawQuery + ' ». Essayez Kribi, Ngondo ou Ndolé.</p>';
+        } else {
+            results.forEach(function (r) {
+                searchResults.appendChild(buildResultCard(r.item, r.type));
+            });
+        }
+
+        searchResultsCount.textContent = results.length + ' résultat' + (results.length > 1 ? 's' : '') + ' pour « ' + rawQuery + ' »';
+        searchResultsWrap.classList.remove('hidden');
+        searchClear.classList.remove('hidden');
+        dashboardMain.classList.add('hidden');
+    }
+
+    var searchDebounceId;
+    searchInput.addEventListener('input', function () {
+        var value = this.value;
+        clearTimeout(searchDebounceId);
+        searchDebounceId = setTimeout(function () { runSearch(value); }, 200);
+    });
+
+    searchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            this.value = '';
+            runSearch('');
+        }
+    });
+
+    searchClear.addEventListener('click', function () {
+        searchInput.value = '';
+        runSearch('');
+        searchInput.focus();
+    });
+});
+</script>
+{% endblock %}

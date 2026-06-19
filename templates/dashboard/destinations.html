@@ -1,0 +1,21 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Destinations - VisitCM{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">Destinations</h1>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    {% for destination in destinations %}
+    <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+        <img src="{{ destination.image.url }}" alt="{{ destination.name }}" class="w-full h-48 object-cover">
+        <div class="p-4">
+            <h2 class="font-bold text-xl mb-2">{{ destination.name }}</h2>
+            <p class="text-gray-700">{{ destination.description|truncatewords:20 }}</p>
+            <div class="mt-4">
+                <a href="{% url 'destination_detail' destination.id %}" class="bg-emerald-600 text-white px-4 py-2 rounded hover:bg-emerald-700">Voir plus</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

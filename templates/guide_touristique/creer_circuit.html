@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Créer un Circuit - Cameroon Tourism</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-xl w-full p-8">
+        <div class="text-center mb-8">
+            <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Proposer un nouveau circuit</h1>
+            <p class="text-sm text-slate-500 mt-2">Votre circuit sera soumis à l'équipe de modération de l'administration avant d'être publié pour les touristes.</p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" class="space-y-5">
+            {% csrf_token %}
+            
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Nom du Circuit</label>
+                <input type="text" name="titre" required placeholder="Ex: Safari d'une semaine à Waza" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Région / Ville</label>
+                    <input type="text" name="lieu" required placeholder="Ex: Maroua, Extrême-Nord" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Durée estimée</label>
+                    <input type="text" name="duree" required placeholder="Ex: 3 jours" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Tarif global (FCFA)</label>
+                <input type="number" name="prix" required placeholder="Ex: 75000" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Description de l'itinéraire</label>
+                <textarea name="description" rows="4" required placeholder="Décrivez les activités clés, le transport, l'hébergement..." class="w-full px-4 py-2.5 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500 text-sm"></textarea>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Image d'illustration</label>
+                <input type="file" name="image" accept="image/*" class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer">
+            </div>
+
+            <div class="flex gap-4 pt-4 border-t border-slate-100">
+                <a href="{% url 'guide_touristique:dashboard' %}" class="flex-1 text-center py-2.5 bg-slate-100 text-slate-700 rounded-xl font-semibold hover:bg-slate-200 transition text-sm">
+                    Annuler
+                </a>
+                <button type="submit" class="flex-1 py-2.5 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 transition shadow text-sm cursor-pointer">
+                    Soumettre le circuit
+                </button>
+            </div>
+        </form>
+    </div>
+
+</body>
+</html>

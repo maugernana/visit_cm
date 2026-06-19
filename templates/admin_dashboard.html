@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration - Cameroon Tourism</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-slate-100 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto space-y-6">
+        
+        <!-- Affichage des messages de notification Django -->
+        {% if messages %}
+        <div class="space-y-2">
+            {% for message in messages %}
+            <div class="p-4 rounded-xl text-sm font-medium {% if message.tags == 'error' %}bg-red-50 text-red-700 border border-red-200{% else %}bg-emerald-50 text-emerald-700 border border-emerald-200{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Espace Modération</h1>
+                <p class="text-sm text-slate-500">Gerez les membres et approuvez les nouveaux itinéraires.</p>
+            </div>
+            <div class="flex gap-3 items-center">
+                <button onclick="toggleModal('modal-add-user')" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl transition shadow-sm cursor-pointer">
+                    + Ajouter un membre
+                </button>
+                <div class="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-xl text-center">
+                    <span class="block text-xs text-emerald-600 font-semibold uppercase">Circuits en ligne</span>
+                    <span class="text-xl font-bold text-emerald-700">{{ total_valides }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- LISTE DES UTILISATEURS -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 h-fit">
+                <h2 class="text-lg font-bold text-slate-800 mb-4 pb-2 border-b border-slate-100">
+                    Utilisateurs ({{ utilisateurs|length }})
+                </h2>
+                <div class="divide-y divide-slate-100 max-h-[500px] overflow-y-auto pr-1">
+                    {% for utilisateur in utilisateurs %}
+                    <div class="py-3 flex items-center justify-between gap-2">
+                        <div class="truncate flex-1">
+                            <div class="flex items-center gap-2">
+                                <p class="text-sm font-semibold text-slate-700 truncate">{{ utilisateur.username }}</p>
+                                {% if utilisateur.is_staff %}
+                                <span class="text-[10px] bg-amber-100 text-amber-700 font-bold px-2 py-0.5 rounded-full">Admin</span>
+                                {% else %}
+                                <span class="text-[10px] bg-slate-100 text-slate-600 font-bold px-2 py-0.5 rounded-full">Client</span>
+                                {% endif %}
+                            </div>
+                            <p class="text-xs text-slate-400 truncate">{{ utilisateur.email }}</p>
+                        </div>
+                        
+                        <!-- Actions Utilisateur -->
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <!-- Modifier -->
+                            <button onclick="openEditModal('{{ utilisateur.id }}', '{{ utilisateur.username }}', '{{ utilisateur.email }}', '{% if utilisateur.is_staff %}true{% else %}false{% endif %}')" class="p-1.5 hover:bg-slate-100 text-slate-500 hover:text-blue-600 rounded-lg transition cursor-pointer" title="Modifier">
+                                ✏️
+                            </button>
+                            <!-- Supprimer -->
+                            <button onclick="openDeleteModal('{{ utilisateur.id }}', '{{ utilisateur.username }}')" class="p-1.5 hover:bg-slate-100 text-slate-500 hover:text-red-600 rounded-lg transition cursor-pointer" title="Supprimer">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-sm text-slate-400 text-center py-4">Aucun utilisateur enregistré.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- DEMANDES D'APPROBATION -->
+            <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <h2 class="text-lg font-bold text-slate-800 mb-4 pb-2 border-b border-slate-100">
+                    Demandes d'approbation ({{ circuits_en_attente|length }})
+                </h2>
+
+                <div class="space-y-4">
+                    {% for circuit in circuits_en_attente %}
+                    <div class="border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row gap-4 hover:border-slate-300 transition bg-slate-50/50">
+                        
+                        {% if circuit.image %}
+                        <img src="{{ circuit.image.url }}" alt="Circuit" class="w-full sm:w-32 h-28 object-cover rounded-lg bg-slate-200 shrink-0">
+                        {% else %}
+                        <div class="w-full sm:w-32 h-28 bg-slate-200 rounded-lg flex items-center justify-center text-slate-400 text-xs shrink-0 font-medium">
+                            Aucune image
+                        </div>
+                        {% endif %}
+
+                        <div class="flex-1 flex flex-col justify-between min-w-0">
+                            <div>
+                                <div class="flex justify-between items-start gap-2">
+                                    <h3 class="font-bold text-slate-800 text-base truncate">{{ circuit.titre }}</h3>
+                                    <span class="text-xs font-bold text-emerald-700 bg-emerald-100/80 px-2 py-1 rounded-lg shrink-0">
+                                        {{ circuit.prix }} FCFA
+                                    </span>
+                                </div>
+                                <p class="text-xs text-slate-500 font-medium mt-0.5">📍 {{ circuit.lieu }} • ⏱️ {{ circuit.duree }}</p>
+                                <p class="text-sm text-slate-600 line-clamp-2 mt-2">{{ circuit.description }}</p>
+                            </div>
+
+                            <div class="flex justify-between items-center pt-3 mt-2 border-t border-slate-100">
+                                <span class="text-[11px] text-slate-400">Proposé par : <strong class="text-slate-500">{{ circuit.auteur.username }}</strong></span>
+                                
+                                <form method="POST" action="{% url 'core:valider_circuit' circuit.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition shadow-sm cursor-pointer">
+                                        Approuver & Publier
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-16 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50">
+                        <p class="text-slate-400 text-sm font-medium">Parfait ! Aucun circuit n'attend de validation. ✨</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODALE : AJOUTER UN UTILISATEUR -->
+    <div id="modal-add-user" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+            <h3 class="text-lg font-bold text-slate-800 mb-4">Ajouter un nouveau membre</h3>
+            <form method="POST" action="{% url 'core:ajouter_utilisateur' %}" class="space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nom d'utilisateur</label>
+                    <input type="text" name="username" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-slate-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Adresse Email</label>
+                    <input type="email" name="email" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-slate-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Mot de passe</label>
+                    <input type="password" name="password" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-slate-400">
+                </div>
+                <div class="flex items-center gap-2 py-1">
+                    <input type="checkbox" name="is_staff" id="add_is_staff" class="rounded border-slate-300 text-emerald-600">
+                    <label for="add_is_staff" class="text-xs text-slate-600 font-medium cursor-pointer">Définir comme Administrateur (Staff)</label>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="toggleModal('modal-add-user')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold rounded-xl cursor-pointer">Annuler</button>
+                    <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm cursor-pointer">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODALE : MODIFIER UN UTILISATEUR -->
+    <div id="modal-edit-user" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+            <h3 class="text-lg font-bold text-slate-800 mb-4">Modifier le membre</h3>
+            <form id="form-edit-user" method="POST" action="" class="space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nom d'utilisateur</label>
+                    <input type="text" name="username" id="edit_username" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-slate-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Adresse Email</label>
+                    <input type="email" name="email" id="edit_email" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-slate-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nouveau mot de passe <span class="text-slate-400 font-normal">(laisser vide pour inchangé)</span></label>
+                    <input type="password" name="password" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-slate-400">
+                </div>
+                <div class="flex items-center gap-2 py-1">
+                    <input type="checkbox" name="is_staff" id="edit_is_staff" class="rounded border-slate-300 text-emerald-600">
+                    <label for="edit_is_staff" class="text-xs text-slate-600 font-medium cursor-pointer">Administrateur (Staff)</label>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="toggleModal('modal-edit-user')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold rounded-xl cursor-pointer">Annuler</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-sm cursor-pointer">Mettre à jour</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODALE : CONFIRMER LA SUPPRESSION -->
+    <div id="modal-delete-user" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
+            <h3 class="text-lg font-bold text-red-600 mb-2">Supprimer le membre ?</h3>
+            <p class="text-sm text-slate-500 mb-4">Êtes-vous sûr de vouloir supprimer l'utilisateur <strong id="delete_username_label" class="text-slate-700"></strong> ? Cette action est irréversible.</p>
+            <form id="form-delete-user" method="POST" action="" class="flex justify-end gap-2">
+                {% csrf_token %}
+                <button type="button" onclick="toggleModal('modal-delete-user')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold rounded-xl cursor-pointer">Annuler</button>
+                <button type="submit" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-xl shadow-sm cursor-pointer">Supprimer définitivement</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT POUR LES MODALES -->
+    <script>
+        function toggleModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.toggle('hidden');
+        }
+
+        function openEditModal(id, username, email, isStaff) {
+            const form = document.getElementById('form-edit-user');
+            // Injecter dynamiquement l'ID dans l'action du formulaire Django
+            form.action = `/administration/user/edit/${id}/`;
+            
+            document.getElementById('edit_username').value = username;
+            document.getElementById('edit_email').value = email;
+            document.getElementById('edit_is_staff').checked = (isStaff === 'true');
+            
+            toggleModal('modal-edit-user');
+        }
+
+        function openDeleteModal(id, username) {
+            const form = document.getElementById('form-delete-user');
+            form.action = `/administration/user/delete/${id}/`;
+            
+            document.getElementById('delete_username_label').innerText = username;
+            
+            toggleModal('modal-delete-user');
+        }
+    </script>
+</body>
+</html>

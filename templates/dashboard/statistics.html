@@ -1,0 +1,21 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Statistiques - VisitCM{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">Statistiques</h1>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="bg-white shadow-lg rounded-lg p-6">
+        <h2 class="text-xl font-bold mb-4">Visites par Mois</h2>
+        <canvas id="visitsChart" class="w-full h-48"></canvas>
+    </div>
+    <div class="bg-white shadow-lg rounded-lg p-6">
+        <h2 class="text-xl font-bold mb-4">Destinations Populaires</h2>
+        <canvas id="destinationsChart" class="w-full h-48"></canvas>
+    </div>
+    <div class="bg-white shadow-lg rounded-lg p-6">
+        <h2 class="text-xl font-bold mb-4">Réservations</h2>
+        <canvas id="bookingsChart" class="w-full h-48"></canvas>
+    </div>
+</div>
+{% endblock %}

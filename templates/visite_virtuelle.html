@@ -1,0 +1,549 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Visite Virtuelle - VisitCM{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-100">
+    <div class="fixed inset-y-0 left-0 w-64 bg-white shadow-lg overflow-y-auto">
+        <div class="flex items-center justify-center h-16 bg-emerald-600">
+            <span class="text-white text-2xl font-bold">VisitCM</span>
+        </div>
+        <nav class="mt-6">
+            <a href="{% url 'core:dashboard' %}" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">📊</span> Tableau de bord
+            </a>
+            <a href="{% url 'core:visite_virtuelle' %}" class="flex items-center px-6 py-2 text-emerald-700 bg-emerald-50 border-r-4 border-emerald-600 font-medium">
+                <span class="mr-3">🗺️</span> Visite virtuelle
+            </a>
+            <a href="{% url 'core:reservation' %}" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">📅</span> Réservations
+            </a>
+            <a href="{% url 'core:mes_reservations' %}" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">📋</span> Mes réservations
+            </a>
+            <a href="{% url 'core:planification_voyage' %}" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">✈️</span> Planifier un voyage
+            </a>
+            <a href="#" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">🔔</span> Notifications
+            </a>
+            <a href="#" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">⚙️</span> Paramètres
+            </a>
+        </nav>
+    </div>
+
+    <div class="ml-64 p-8">
+        
+        <div class="bg-white p-6 rounded-lg shadow-md mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800 tricolor-top inline-block pt-2">Visite Virtuelle du Cameroun</h1>
+                <p class="text-gray-600 mt-1">Découvrez la richesse culturelle et les paysages des 10 régions.</p>
+            </div>
+            
+            <div class="relative w-full md:w-96">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                    🔍
+                </div>
+                <input type="text" id="global-search" 
+                       placeholder="Rechercher un site (ex: Kribi) ou événement (ex: Ngondo)..." 
+                       class="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm shadow-sm transition-all">
+                
+                <div id="search-results" class="absolute left-0 right-0 mt-2 bg-white rounded-lg shadow-xl border border-gray-100 z-50 max-h-80 overflow-y-auto hidden"></div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+            <div class="lg:col-span-2 bg-white p-6 rounded-lg shadow-lg self-start sticky top-8">
+                <h3 class="text-lg font-semibold text-gray-800 mb-3">Carte des 10 régions</h3>
+                
+                <div class="relative">
+                    <img src="{% static 'images/carte_cameroun_reelle.jpg' %}" 
+                         alt="Carte géographique du Cameroun" 
+                         class="w-full h-[420px] object-contain rounded-lg shadow-md"
+                         id="real-cameroon-map">
+                    
+                    <svg viewBox="0 0 800 900" class="absolute top-0 left-0 w-full h-[420px] pointer-events-none" id="region-overlay">
+                        <g class="region" data-region="extreme-nord" style="pointer-events: all;">
+                            <circle cx="620" cy="140" r="18" class="region-circle"/>
+                            <text x="620" y="115" class="region-label">Extrême-Nord</text>
+                        </g>
+                        <g class="region" data-region="nord" style="pointer-events: all;">
+                            <circle cx="540" cy="260" r="16" class="region-circle"/>
+                            <text x="540" y="235" class="region-label">Nord</text>
+                        </g>
+                        <g class="region" data-region="adamaoua" style="pointer-events: all;">
+                            <circle cx="480" cy="380" r="16" class="region-circle"/>
+                            <text x="480" y="355" class="region-label">Adamaoua</text>
+                        </g>
+                        <g class="region" data-region="est" style="pointer-events: all;">
+                            <circle cx="650" cy="420" r="16" class="region-circle"/>
+                            <text x="650" y="395" class="region-label">Est</text>
+                        </g>
+                        <g class="region" data-region="centre" style="pointer-events: all;">
+                            <circle cx="420" cy="480" r="16" class="region-circle"/>
+                            <text x="420" y="505" class="region-label">Centre</text>
+                        </g>
+                        <g class="region" data-region="sud" style="pointer-events: all;">
+                            <circle cx="410" cy="680" r="16" class="region-circle"/>
+                            <text x="410" y="705" class="region-label">Sud</text>
+                        </g>
+                        <g class="region" data-region="littoral" style="pointer-events: all;">
+                            <circle cx="280" cy="520" r="16" class="region-circle"/>
+                            <text x="280" y="545" class="region-label">Littoral</text>
+                        </g>
+                        <g class="region" data-region="sud-ouest" style="pointer-events: all;">
+                            <circle cx="220" cy="620" r="16" class="region-circle"/>
+                            <text x="220" y="645" class="region-label">Sud-Ouest</text>
+                        </g>
+                        <g class="region" data-region="ouest" style="pointer-events: all;">
+                            <circle cx="290" cy="400" r="16" class="region-circle"/>
+                            <text x="290" y="375" class="region-label">Ouest</text>
+                        </g>
+                        <g class="region" data-region="nord-ouest" style="pointer-events: all;">
+                            <circle cx="260" cy="280" r="16" class="region-circle"/>
+                            <text x="260" y="255" class="region-label">Nord-Ouest</text>
+                        </g>
+                    </svg>
+                </div>
+                <p class="text-xs text-gray-400 mt-3 text-center">Carte géographique réelle • Cliquez sur les points</p>
+            </div>
+
+            <div class="lg:col-span-3">
+                <div id="region-intro" class="bg-white p-6 rounded-lg shadow-lg mb-4">
+                    <h3 class="text-xl font-semibold text-gray-800" id="region-title">Sélectionnez une région</h3>
+                    <p class="text-gray-600 text-sm mt-1" id="region-desc">Choisissez un point sur la carte pour afficher ses sites touristiques et lancer une visite virtuelle.</p>
+                </div>
+                <div id="sites-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="tour-modal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-xl overflow-hidden max-w-3xl w-full shadow-2xl">
+        <div class="relative h-80 bg-gray-900 overflow-hidden" id="tour-image-wrap">
+            <img id="tour-image" src="" alt="" class="w-full h-full object-cover pan-effect">
+            <video id="tour-video" class="w-full h-full object-cover hidden" playsinline controls muted></video>
+            <span id="modal-tag" class="absolute top-3 left-3 bg-black/60 text-white text-xs px-2 py-1 rounded-full">🕶️ Visite 360°</span>
+            <button id="tour-close" class="absolute top-3 right-3 bg-black/60 text-white w-8 h-8 rounded-full hover:bg-black/80">✕</button>
+            <div class="absolute bottom-3 left-0 right-0 flex justify-center gap-2" id="tour-dots"></div>
+        </div>
+        <div class="p-6">
+            <h3 class="text-xl font-bold text-gray-800" id="tour-title"></h3>
+            <p class="text-gray-600 mt-2 text-sm" id="tour-text"></p>
+            <div class="flex items-center justify-between mt-5" id="modal-footer-actions">
+                <div class="flex gap-2" id="modal-nav-buttons">
+                    <button id="tour-prev" class="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 text-sm font-medium">← Précédent</button>
+                    <button id="tour-next" class="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 text-sm font-medium">Suivant →</button>
+                </div>
+                <a id="tour-reserve" href="#" class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm font-medium">Réserver cette visite</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .tricolor-top {
+        border-top: 4px solid transparent;
+        border-image: linear-gradient(to right, #059669 0 33%, #dc2626 33% 66%, #facc15 66% 100%) 1;
+    }
+    .region-circle {
+        fill: #059669;
+        cursor: pointer;
+        transition: r 0.15s ease, fill 0.15s ease;
+    }
+    .region.active .region-circle, .region:hover .region-circle {
+        fill: #dc2626;
+        r: 16;
+    }
+    .region-label {
+        font-size: 11px;
+        fill: #374151;
+        text-anchor: middle;
+        pointer-events: none;
+        font-weight: 600;
+    }
+    .site-placeholder {
+        background: linear-gradient(135deg, #059669, #facc15);
+    }
+    .event-placeholder {
+        background: linear-gradient(135deg, #3b82f6, #ec4899);
+    }
+    @keyframes panEffect {
+        0% { transform: scale(1.05) translate(0,0); }
+        100% { transform: scale(1.2) translate(-2%, -1%); }
+    }
+    .pan-effect {
+        animation: panEffect 8s ease-in-out infinite alternate;
+    }
+    #tour-modal.flex { display: flex; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var STATIC_BASE = "{% static '' %}";
+    var VIDEO_BASE = STATIC_BASE + 'videos/';
+    
+    var REGIONS = {
+        'extreme-nord': {
+            name: 'Extrême-Nord',
+            desc: 'Pics du Mandara, parc de Waza et savane sahélienne.',
+            sites: [
+                { id: 'waza', name: 'Parc national de Waza', desc: 'Safari à la rencontre des éléphants, lions et girafes dans la savane camerounaise.', image: STATIC_BASE + 'images/waza.jpg' },
+                { id: 'rhumsiki', name: 'Pics de Rhumsiki', desc: 'Paysage volcanique spectaculaire dans les monts Mandara, au cœur du pays Kapsiki.', image: null }
+            ],
+            events: [
+                { id: 'fete-coq', name: 'Fête du Coq (Massao)', desc: 'Célébration culturelle traditionnelle majeure célébrant les récoltes et le courage.', date: 'Novembre', image: null }
+            ]
+        },
+        'nord': {
+            name: 'Nord',
+            desc: 'Réserves animalières et savane le long de la Bénoué.',
+            sites: [
+                { id: 'benoue', name: 'Parc national de la Bénoué', desc: 'Réserve de faune réputée pour ses hippopotames et antilopes, classée réserve de biosphère.', image: null }
+            ],
+            events: [
+                { id: 'fantasia-garoua', name: 'Fantasia de Garoua', desc: 'Spectacle équestre traditionnel grandiose organisé lors des grandes fêtes au Lamidat.', date: 'Périodes de fêtes', image: null }
+            ]
+        },
+        'adamaoua': {
+            name: 'Adamaoua',
+            desc: 'Hauts plateaux, ranchs et chutes d\'eau autour de Ngaoundéré.',
+            sites: [
+                { id: 'tello', name: 'Chutes de Tello', desc: 'Cascade impressionnante nichée dans les plateaux verdoyants de l\'Adamaoua.', image: null }
+            ],
+            events: []
+        },
+        'nord-ouest': {
+            name: 'Nord-Ouest',
+            desc: 'Collines verdoyantes, Ring Road et lacs de cratère.',
+            sites: [
+                { id: 'ring-road', name: 'Ring Road & Lac Oku', desc: 'Circuit panoramique à travers les hauts plateaux de l\'Ouest anglophone et son lac de cratère sacré.', image: null }
+            ],
+            events: []
+        },
+        'ouest': {
+            name: 'Ouest',
+            desc: 'Terre des chefferies traditionnelles Bamoun et Bamiléké.',
+            sites: [
+                { id: 'foumban', name: 'Palais des rois Bamoun, Foumban', desc: 'Chefferie historique et musée des arts royaux, cœur de la culture Bamoun.', image: null }
+            ],
+            events: [
+                { id: 'nguon', name: 'Le Nguon de Foumban', desc: 'Célébration culturelle ancestrale et traditionnelle du peuple Bamoun, riche en danses et rituels.', date: 'Biennal (Décembre)', image: STATIC_BASE + 'images/nguon.jpg' }
+            ]
+        },
+        'littoral': {
+            name: 'Littoral',
+            desc: 'Douala, capitale économique, et l\'estuaire du Wouri.',
+            sites: [
+                { id: 'douala', name: 'Estuaire du Wouri', desc: 'Ambiance portuaire animée de Douala, plus grande ville du Cameroun.', image: null }
+            ],
+            events: [
+                { id: 'ngondo', name: 'Le Ngondo', desc: 'Grande fête rituelle et mystique des peuples Sawa sur les rives du fleuve Wouri.', date: 'Première semaine de Décembre', image: STATIC_BASE + 'images/ngondo.jpg' }
+            ]
+        },
+        'sud-ouest': {
+            name: 'Sud-Ouest',
+            desc: 'Mont Cameroun, plages de Limbé et forêt de Korup.',
+            sites: [
+                { id: 'mont-cameroun', name: 'Mont Cameroun', desc: 'Volcan actif et plus haut sommet d\'Afrique de l\'Ouest et centrale, point de départ de la célèbre course d\'ascension.', image: STATIC_BASE + 'images/mont.jpg' }
+            ],
+            events: [
+                { id: 'race-of-hope', name: 'Course de l\'Espoir', desc: 'Ascension athlétique internationale mythique du redoutable Mont Cameroun à Buea.', date: 'Février', image: null }
+            ]
+        },
+        'centre': {
+            name: 'Centre',
+            desc: 'Yaoundé, capitale politique, bâtie sur sept collines.',
+            sites: [
+                { id: 'mefou', name: 'Parc national de Mefou', desc: 'Sanctuaire de primates aux portes de Yaoundé, dédié à la protection des gorilles et chimpanzés.', image: null }
+            ],
+            events: []
+        },
+        'est': {
+            name: 'Est',
+            desc: 'Forêt équatoriale dense et réserves classées au patrimoine mondial.',
+            sites: [
+                { id: 'dja', name: 'Réserve de faune du Dja', desc: 'Vaste réserve de forêt tropicale inscrite au patrimoine mondial de l\'UNESCO.', image: null }
+            ],
+            events: []
+        },
+        'sud': {
+            name: 'Sud',
+            desc: 'Plages atlantiques, chutes et forêt côtière.',
+            sites: [
+                { id: 'kribi', name: 'Kribi & Chutes de la Lobé', desc: 'Plages de sable fin et chutes d\'eau se jetant directement dans l\'océan Atlantique.', image: STATIC_BASE + 'images/kribi.jpg' }
+            ],
+            events: []
+        }
+    };
+
+    var titleEl = document.getElementById('region-title');
+    var descEl = document.getElementById('region-desc');
+    var grid = document.getElementById('sites-grid');
+
+    function renderRegion(key) {
+        var region = REGIONS[key];
+        if (!region) return;
+        document.querySelectorAll('.region').forEach(function (g) { g.classList.remove('active'); });
+        var activeG = document.querySelector('.region[data-region="' + key + '"]');
+        if (activeG) activeG.classList.add('active');
+
+        titleEl.textContent = region.name;
+        descEl.textContent = region.desc;
+        grid.innerHTML = '';
+
+        region.sites.forEach(function (site) {
+            var card = document.createElement('div');
+            card.className = 'bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow border-t-4 border-emerald-600';
+            var mediaHtml = site.image
+                ? '<img src="' + site.image + '" alt="' + site.name + '" class="w-full h-40 object-cover">'
+                : '<div class="w-full h-40 site-placeholder flex items-center justify-center text-white text-3xl">🏞️</div>';
+            
+            card.innerHTML = mediaHtml +
+                '<div class="p-4">' +
+                '<span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">📍 Site touristique</span>' +
+                '<h4 class="font-semibold text-gray-800 mt-1">' + site.name + '</h4>' +
+                '<p class="text-sm text-gray-600 mt-1">' + site.desc + '</p>' +
+                '<div class="flex gap-2 mt-3">' +
+                '<button class="flex-1 bg-emerald-600 text-white text-sm py-2 rounded-lg hover:bg-emerald-700 btn-launch">Visiter le site 🗺️</button>' +
+                "<a href=\"{% url 'core:reservation' %}?site=" + site.id + "\" class=\"flex-1 text-center bg-gray-100 text-gray-700 text-sm py-2 rounded-lg hover:bg-gray-200 flex items-center justify-center\">Réserver</a>" +
+                '</div></div>';
+                
+            card.querySelector('.btn-launch').addEventListener('click', function () { openTour(site, 'site'); });
+            grid.appendChild(card);
+        });
+
+        if (region.events && region.events.length > 0) {
+            region.events.forEach(function (evt) {
+                var card = document.createElement('div');
+                card.className = 'bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow border-t-4 border-blue-500';
+                var mediaHtml = evt.image
+                    ? '<img src="' + evt.image + '" alt="' + evt.name + '" class="w-full h-40 object-cover">'
+                    : '<div class="w-full h-40 event-placeholder flex items-center justify-center text-white text-3xl">🎭</div>';
+                card.innerHTML = mediaHtml +
+                    '<div class="p-4">' +
+                    '<div class="flex justify-between items-center"><span class="text-xs font-bold text-blue-600 uppercase tracking-wider">🎉 Événement</span>' +
+                    '<span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">' + evt.date + '</span></div>' +
+                    '<h4 class="font-semibold text-gray-800 mt-1">' + evt.name + '</h4>' +
+                    '<p class="text-sm text-gray-600 mt-1">' + evt.desc + '</p>' +
+                    '<div class="mt-4">' +
+                    '<button class="w-full bg-blue-600 text-white text-sm py-2 rounded-lg hover:bg-blue-700 btn-view-event">Voir les détails de l\'événement</button>' +
+                    '</div></div>';
+                card.querySelector('.btn-view-event').addEventListener('click', function () { openTour(evt, 'event'); });
+                grid.appendChild(card);
+            });
+        }
+    }
+
+    document.querySelectorAll('.region').forEach(function (g) {
+        g.addEventListener('click', function () {
+            renderRegion(g.getAttribute('data-region'));
+        });
+    });
+
+    var searchInput = document.getElementById('global-search');
+    var searchResults = document.getElementById('search-results');
+
+    searchInput.addEventListener('input', function() {
+        var query = this.value.toLowerCase().trim();
+        if (query.length < 2) {
+            searchResults.classList.add('hidden');
+            return;
+        }
+
+        searchResults.innerHTML = '';
+        var matches = [];
+
+        for (var regKey in REGIONS) {
+            var reg = REGIONS[regKey];
+            
+            reg.sites.forEach(function(site) {
+                if (site.name.toLowerCase().includes(query) || site.desc.toLowerCase().includes(query)) {
+                    matches.push({ type: 'site', data: site, regionKey: regKey, regionName: reg.name });
+                }
+            });
+
+            reg.events.forEach(function(evt) {
+                if (evt.name.toLowerCase().includes(query) || evt.desc.toLowerCase().includes(query)) {
+                    matches.push({ type: 'event', data: evt, regionKey: regKey, regionName: reg.name });
+                }
+            });
+        }
+
+        if (matches.length === 0) {
+            searchResults.innerHTML = '<div class="p-3 text-sm text-gray-500 text-center">Aucun résultat trouvé</div>';
+        } else {
+            matches.forEach(function(match) {
+                var item = document.createElement('div');
+                item.className = 'p-3 hover:bg-gray-50 cursor-pointer border-b border-gray-100 flex items-center justify-between transition-colors';
+                
+                var icon = match.type === 'site' ? '📍' : '🎭';
+                var badgeColor = match.type === 'site' ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700';
+                var badgeLabel = match.type === 'site' ? 'Site' : 'Événement';
+
+                item.innerHTML = `
+                    <div class="flex flex-col">
+                        <span class="font-medium text-sm text-gray-800">${icon} ${match.data.name}</span>
+                        <span class="text-xs text-gray-400">${match.regionName}</span>
+                    </div>
+                    <span class="text-xs font-semibold px-2 py-1 rounded-md ${badgeColor}">${badgeLabel}</span>
+                `;
+
+                item.addEventListener('click', function() {
+                    searchResults.classList.add('hidden');
+                    searchInput.value = match.data.name;
+                    
+                    renderRegion(match.regionKey);
+                    
+                    openTour(match.data, match.type);
+                });
+                searchResults.appendChild(item);
+            });
+        }
+        searchResults.classList.remove('hidden');
+    });
+
+    document.addEventListener('click', function(e) {
+        if (e.target !== searchInput && e.target !== searchResults) {
+            searchResults.classList.add('hidden');
+        }
+    });
+
+    var modal = document.getElementById('tour-modal');
+    var tourImage = document.getElementById('tour-image');
+    var tourVideo = document.getElementById('tour-video');
+    var tourTitle = document.getElementById('tour-title');
+    var tourText = document.getElementById('tour-text');
+    var tourDots = document.getElementById('tour-dots');
+    var tourReserve = document.getElementById('tour-reserve');
+    var modalTag = document.getElementById('modal-tag');
+    var modalFooterActions = document.getElementById('modal-footer-actions');
+    var modalNavButtons = document.getElementById('modal-nav-buttons');
+    var currentScenes = [];
+    var currentScene = 0;
+
+    function stopVideo() {
+        tourVideo.pause();
+        tourVideo.removeAttribute('src');
+        tourVideo.load();
+        tourVideo.classList.add('hidden');
+    }
+
+    function showImageFallback(site) {
+        stopVideo();
+        modalTag.textContent = '🕶️ Visite 360°';
+        modalTag.className = 'absolute top-3 left-3 bg-emerald-600 text-white text-xs px-2 py-1 rounded-full';
+        tourImage.classList.remove('hidden');
+        tourImage.src = site.image || '';
+        tourImage.style.display = site.image ? 'block' : 'none';
+        document.getElementById('tour-image-wrap').style.background = site.image ? '' : 'linear-gradient(135deg,#059669,#facc15)';
+        modalNavButtons.style.display = 'flex';
+
+        currentScenes = [
+            { label: "Vue d'ensemble", text: site.desc },
+            { label: "Point d'intérêt", text: "Approchez-vous virtuellement du site principal et appréciez l'atmosphère panoramique." },
+            { label: "Conseil de visite", text: "Pensez à planifier vos déplacements professionnels ou de détente à l'avance auprès de nos guides." }
+        ];
+        currentScene = 0;
+        renderScene();
+    }
+
+    function playSiteVideo(site) {
+        tourImage.classList.add('hidden');
+        tourDots.innerHTML = '';
+        modalNavButtons.style.display = 'none';
+        tourText.textContent = site.desc;
+        modalTag.textContent = '🎥 Vidéo de visite';
+        modalTag.className = 'absolute top-3 left-3 bg-emerald-600 text-white text-xs px-2 py-1 rounded-full';
+        document.getElementById('tour-image-wrap').style.background = '';
+
+        tourVideo.onerror = function () {
+            showImageFallback(site);
+        };
+        tourVideo.classList.remove('hidden');
+        tourVideo.src = VIDEO_BASE + site.id + '.mp4';
+        tourVideo.muted = false;
+        tourVideo.play().catch(function () {
+            tourVideo.muted = true;
+            tourVideo.play().catch(function () { /* l'utilisateur pourra cliquer sur lecture manuellement */ });
+        });
+    }
+
+    function openTour(item, type) {
+        tourTitle.textContent = item.name;
+
+        if (type === 'site') {
+            modalFooterActions.style.display = 'flex';
+            tourReserve.setAttribute('href', "{% url 'core:reservation' %}?site=" + item.id);
+            playSiteVideo(item);
+        } else {
+            stopVideo();
+            tourImage.classList.remove('hidden');
+            tourImage.src = item.image || '';
+            tourImage.style.display = item.image ? 'block' : 'none';
+            modalTag.textContent = '🎭 Événement Culturel' + (item.date ? ' • ' + item.date : '');
+            modalTag.className = 'absolute top-3 left-3 bg-blue-600 text-white text-xs px-2 py-1 rounded-full';
+            document.getElementById('tour-image-wrap').style.background = item.image ? '' : 'linear-gradient(135deg,#3b82f6,#ec4899)';
+
+            tourDots.innerHTML = '';
+            modalFooterActions.style.display = 'none';
+            tourText.innerHTML = `<strong>Période :</strong> ${item.date || 'Annuelle'}<br><br>${item.desc}`;
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function renderScene() {
+        if(currentScenes.length === 0) return;
+        var scene = currentScenes[currentScene];
+        tourText.textContent = scene.text;
+        tourDots.innerHTML = '';
+        currentScenes.forEach(function (s, i) {
+            var dot = document.createElement('span');
+            dot.className = 'w-2 h-2 rounded-full ' + (i === currentScene ? 'bg-white' : 'bg-white/40');
+            tourDots.appendChild(dot);
+        });
+    }
+
+    document.getElementById('tour-prev').addEventListener('click', function () {
+        if(currentScenes.length === 0) return;
+        currentScene = (currentScene - 1 + currentScenes.length) % currentScenes.length;
+        renderScene();
+    });
+    document.getElementById('tour-next').addEventListener('click', function () {
+        if(currentScenes.length === 0) return;
+        currentScene = (currentScene + 1) % currentScenes.length;
+        renderScene();
+    });
+    document.getElementById('tour-close').addEventListener('click', function () {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        stopVideo();
+    });
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            stopVideo();
+        }
+    });
+
+    var params = new URLSearchParams(window.location.search);
+    var initialRegion = params.get('region');
+    var initialSite = params.get('site');
+    if (initialSite && !initialRegion) {
+        for (var key in REGIONS) {
+            if (REGIONS[key].sites.some(function (s) { return s.id === initialSite; })) {
+                initialRegion = key;
+                break;
+            }
+        }
+    }
+    renderRegion(initialRegion && REGIONS[initialRegion] ? initialRegion : 'sud');
+});
+</script>
+{% endblock %}

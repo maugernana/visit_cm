@@ -1,0 +1,294 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Plats Camerounais - VisitCM{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-100">
+    <!-- Sidebar -->
+    <div class="fixed inset-y-0 left-0 w-64 bg-white shadow-lg overflow-y-auto">
+        <div class="flex items-center justify-center h-16 bg-emerald-600">
+            <span class="text-white text-2xl font-bold">VisitCM</span>
+        </div>
+        <nav class="mt-6">
+            <a href="{% url 'dashboard' %}" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">📊</span> Tableau de bord
+            </a>
+            <a href="{% url 'visite_virtuelle' %}" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">🗺️</span> Visite virtuelle
+            </a>
+            <a href="{% url 'plats' %}" class="flex items-center px-6 py-2 text-emerald-700 bg-emerald-50 border-r-4 border-emerald-600 font-medium">
+                <span class="mr-3">🍲</span> Plats camerounais
+            </a>
+            <a href="{% url 'reservation' %}" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">📅</span> Réservations
+            </a>
+            <a href="{% url 'mes_reservations' %}" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">📋</span> Mes réservations
+            </a>
+            <a href="{% url 'planification_voyage' %}" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">✈️</span> Planifier un voyage
+            </a>
+            <a href="#" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">🔔</span> Notifications
+            </a>
+            <a href="#" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">⚙️</span> Paramètres
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="ml-64 p-8">
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 tricolor-top inline-block pt-2">Plats Camerounais</h1>
+            <p class="text-gray-600 mt-1">Découvrez les spécialités culinaires du Cameroun et apprenez à les cuisiner chez vous.</p>
+        </div>
+
+        <div class="space-y-8" id="plats-list">
+
+            <!-- Ndolé -->
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden plat-card" id="plat-ndole" data-plat="ndole">
+                <div class="md:flex">
+                    <img src="{% static 'images/ndole.jpg' %}" alt="Ndolé" class="w-full md:w-80 h-64 object-cover">
+                    <div class="p-6 flex-1">
+                        <span class="inline-block bg-red-50 text-red-700 text-xs font-semibold px-2 py-1 rounded-full mb-2">Plat national • toutes régions</span>
+                        <h2 class="text-2xl font-bold text-gray-800">Ndolé</h2>
+                        <p class="text-gray-600 mt-2">
+                            Considéré comme le plat national du Cameroun, le ndolé associe des feuilles de ndolé
+                            (proches de l'épinard amer) à des arachides pilées, du poisson fumé, des crevettes et
+                            parfois de la viande de bœuf. Mijoté longuement, il développe une saveur riche et
+                            légèrement amère, équilibrée par l'onctuosité des arachides. Il est traditionnellement
+                            servi avec du riz blanc, du plantain frit ou du pain de manioc (miondo), et reste l'un
+                            des plats les plus représentatifs de la gastronomie camerounaise, aussi bien lors des
+                            repas du quotidien que des grandes occasions.
+                        </p>
+
+                        <div class="grid md:grid-cols-2 gap-6 mt-5">
+                            <div>
+                                <h3 class="font-semibold text-gray-800 mb-2">🛒 Ingrédients (4 personnes)</h3>
+                                <ul class="text-sm text-gray-600 space-y-1 list-disc list-inside">
+                                    <li>400 g de feuilles de ndolé fraîches ou séchées</li>
+                                    <li>300 g d'arachides crues décortiquées</li>
+                                    <li>300 g de poisson fumé</li>
+                                    <li>200 g de crevettes séchées</li>
+                                    <li>300 g de viande de bœuf (facultatif)</li>
+                                    <li>2 oignons, 4 gousses d'ail, huile, sel, cube assaisonné</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-800 mb-2">👩‍🍳 Préparation</h3>
+                                <ol class="text-sm text-gray-600 space-y-1 list-decimal list-inside">
+                                    <li>Faire bouillir les feuilles de ndolé pour retirer l'amertume excessive, puis égoutter et hacher.</li>
+                                    <li>Mixer les arachides crues avec un peu d'eau jusqu'à obtenir une pâte lisse.</li>
+                                    <li>Faire revenir oignons et ail, ajouter la viande puis le poisson fumé émietté et les crevettes.</li>
+                                    <li>Incorporer la pâte d'arachide et laisser mijoter à feu doux 20 minutes en remuant.</li>
+                                    <li>Ajouter les feuilles de ndolé, assaisonner et laisser cuire encore 15 minutes.</li>
+                                    <li>Servir chaud avec du riz, du plantain frit ou des bâtons de manioc.</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Achu -->
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden plat-card" id="plat-achu" data-plat="achu">
+                <div class="md:flex">
+                    <img src="{% static 'images/achu.jpg' %}" alt="Achu" class="w-full md:w-80 h-64 object-cover">
+                    <div class="p-6 flex-1">
+                        <span class="inline-block bg-red-50 text-red-700 text-xs font-semibold px-2 py-1 rounded-full mb-2">Région du Nord-Ouest</span>
+                        <h2 class="text-2xl font-bold text-gray-800">Achu</h2>
+                        <p class="text-gray-600 mt-2">
+                            Spécialité emblématique du Nord-Ouest camerounais, l'achu (ou « fufu de taro ») est préparé
+                            à partir de taro pilé jusqu'à obtenir une pâte lisse et homogène, façonnée en boule dans un
+                            plat creux. Il est servi nappé d'une sauce jaune épicée à base d'huile de palme rouge, de
+                            potasse alimentaire et d'épices locales, qui lui donne sa couleur et son goût caractéristiques.
+                            Le plat est généralement accompagné de viande, d'abats ou de tripes, et se déguste
+                            traditionnellement avec les doigts, à l'occasion de cérémonies ou de repas familiaux.
+                        </p>
+
+                        <div class="grid md:grid-cols-2 gap-6 mt-5">
+                            <div>
+                                <h3 class="font-semibold text-gray-800 mb-2">🛒 Ingrédients (4 personnes)</h3>
+                                <ul class="text-sm text-gray-600 space-y-1 list-disc list-inside">
+                                    <li>1 kg de taro</li>
+                                    <li>200 ml d'huile de palme rouge</li>
+                                    <li>1 c. à café de potasse alimentaire (kanwa)</li>
+                                    <li>500 g de viande ou tripes cuites</li>
+                                    <li>Épices locales (njangsa, écorce épicée), sel</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-800 mb-2">👩‍🍳 Préparation</h3>
+                                <ol class="text-sm text-gray-600 space-y-1 list-decimal list-inside">
+                                    <li>Éplucher et faire bouillir le taro jusqu'à ce qu'il soit tendre.</li>
+                                    <li>Piler ou écraser le taro chaud jusqu'à obtenir une pâte lisse et élastique.</li>
+                                    <li>Préparer la sauce jaune en faisant chauffer l'huile de palme avec la potasse diluée, jusqu'à ce qu'elle épaississe et jaunisse.</li>
+                                    <li>Ajouter les épices, le sel et la viande cuite à la sauce, laisser mijoter quelques minutes.</li>
+                                    <li>Dresser l'achu en boule dans une assiette creuse et napper généreusement de sauce jaune.</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Poisson braisé -->
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden plat-card" id="plat-poisson-braise" data-plat="poisson-braise">
+                <div class="md:flex">
+                    <img src="{% static 'images/poison braise.jpg' %}" alt="Poisson braisé" class="w-full md:w-80 h-64 object-cover">
+                    <div class="p-6 flex-1">
+                        <span class="inline-block bg-red-50 text-red-700 text-xs font-semibold px-2 py-1 rounded-full mb-2">Région du Littoral</span>
+                        <h2 class="text-2xl font-bold text-gray-800">Poisson braisé</h2>
+                        <p class="text-gray-600 mt-2">
+                            Incontournable sur le littoral camerounais, notamment à Kribi et Douala, le poisson braisé
+                            est préparé à partir de poisson frais (bar, carpe ou tilapia) mariné aux épices locales puis
+                            grillé lentement au feu de bois jusqu'à obtenir une peau croustillante et une chair fondante.
+                            Il est traditionnellement servi avec du miondo (bâtons de manioc), du plantain mûr et une
+                            sauce pimentée à base de tomates, d'oignons et de piment frais, souvent dégusté en bord de
+                            mer dans une ambiance conviviale.
+                        </p>
+
+                        <div class="grid md:grid-cols-2 gap-6 mt-5">
+                            <div>
+                                <h3 class="font-semibold text-gray-800 mb-2">🛒 Ingrédients (4 personnes)</h3>
+                                <ul class="text-sm text-gray-600 space-y-1 list-disc list-inside">
+                                    <li>4 poissons frais entiers (bar, tilapia ou carpe)</li>
+                                    <li>2 citrons, ail, gingembre</li>
+                                    <li>Piment frais, persil, épices locales</li>
+                                    <li>3 tomates, 2 oignons, huile</li>
+                                    <li>Sel, cube assaisonné</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-800 mb-2">👩‍🍳 Préparation</h3>
+                                <ol class="text-sm text-gray-600 space-y-1 list-decimal list-inside">
+                                    <li>Nettoyer et vider les poissons, puis les inciser légèrement.</li>
+                                    <li>Préparer une marinade avec citron, ail, gingembre, persil et épices, et en frotter les poissons.</li>
+                                    <li>Laisser mariner au moins 30 minutes.</li>
+                                    <li>Griller les poissons au feu de bois ou au gril, en les retournant régulièrement, jusqu'à cuisson complète.</li>
+                                    <li>Préparer une sauce avec tomates, oignons et piment frais revenus à l'huile.</li>
+                                    <li>Servir le poisson nappé de sauce, avec miondo et plantain mûr.</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Koki -->
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden plat-card" id="plat-koki" data-plat="koki">
+                <div class="md:flex">
+                    <img src="{% static 'images/koki.jpg' %}" alt="Koki" class="w-full md:w-80 h-64 object-cover">
+                    <div class="p-6 flex-1">
+                        <span class="inline-block bg-red-50 text-red-700 text-xs font-semibold px-2 py-1 rounded-full mb-2">Régions de l'Ouest et du Littoral</span>
+                        <h2 class="text-2xl font-bold text-gray-800">Koki</h2>
+                        <p class="text-gray-600 mt-2">
+                            Le koki est un gâteau salé à base de haricots décortiqués et écrasés, mélangés à de
+                            l'huile de palme rouge, des épices et parfois des feuilles d'épinard, puis cuit
+                            longuement à la vapeur dans des feuilles de bananier. Cette cuisson traditionnelle lui
+                            confère une texture moelleuse et un parfum boisé caractéristique. Très répandu dans les
+                            régions de l'Ouest et du Littoral, le koki est souvent dégusté au petit-déjeuner ou en
+                            accompagnement, avec du plantain mûr ou de la patate douce.
+                        </p>
+
+                        <div class="grid md:grid-cols-2 gap-6 mt-5">
+                            <div>
+                                <h3 class="font-semibold text-gray-800 mb-2">🛒 Ingrédients (4 personnes)</h3>
+                                <ul class="text-sm text-gray-600 space-y-1 list-disc list-inside">
+                                    <li>500 g de haricots décortiqués (black-eyed peas)</li>
+                                    <li>150 ml d'huile de palme rouge</li>
+                                    <li>Feuilles de bananier (ou papier sulfurisé)</li>
+                                    <li>1 oignon, piment, sel</li>
+                                    <li>Feuilles d'épinard (facultatif)</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-800 mb-2">👩‍🍳 Préparation</h3>
+                                <ol class="text-sm text-gray-600 space-y-1 list-decimal list-inside">
+                                    <li>Faire tremper les haricots puis les décortiquer et les mixer jusqu'à obtenir une pâte lisse.</li>
+                                    <li>Incorporer l'huile de palme, l'oignon haché, le piment et le sel à la pâte.</li>
+                                    <li>Verser des portions de pâte dans des feuilles de bananier et envelopper soigneusement.</li>
+                                    <li>Cuire à la vapeur pendant 1 heure environ, jusqu'à ce que le koki soit ferme.</li>
+                                    <li>Laisser refroidir légèrement avant de déballer et servir.</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Eru -->
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden plat-card" id="plat-eru" data-plat="eru">
+                <div class="md:flex">
+                    <img src="{% static 'images/eru.jpg' %}" alt="Eru" class="w-full md:w-80 h-64 object-cover">
+                    <div class="p-6 flex-1">
+                        <span class="inline-block bg-red-50 text-red-700 text-xs font-semibold px-2 py-1 rounded-full mb-2">Région du Sud-Ouest</span>
+                        <h2 class="text-2xl font-bold text-gray-800">Eru</h2>
+                        <p class="text-gray-600 mt-2">
+                            Plat traditionnel du Sud-Ouest camerounais, l'eru est préparé à partir de feuilles de
+                            gnetum (vigne sauvage) finement ciselées, cuites avec de l'huile de palme, du poisson
+                            fumé, de la viande et parfois des escargots ou de la peau de bœuf (kanda). Le tout mijote
+                            longuement pour développer une texture filante et un goût umami prononcé. L'eru est
+                            généralement servi avec du waterfufu, une pâte de manioc fermentée à la texture souple,
+                            qui se marie parfaitement avec la richesse de la sauce.
+                        </p>
+
+                        <div class="grid md:grid-cols-2 gap-6 mt-5">
+                            <div>
+                                <h3 class="font-semibold text-gray-800 mb-2">🛒 Ingrédients (4 personnes)</h3>
+                                <ul class="text-sm text-gray-600 space-y-1 list-disc list-inside">
+                                    <li>400 g de feuilles d'eru (gnetum) finement ciselées</li>
+                                    <li>200 g d'épinards ou feuilles de waterleaf</li>
+                                    <li>150 ml d'huile de palme rouge</li>
+                                    <li>300 g de poisson fumé</li>
+                                    <li>200 g de peau de bœuf (kanda) ou viande</li>
+                                    <li>Crevettes séchées, sel, cube assaisonné</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-800 mb-2">👩‍🍳 Préparation</h3>
+                                <ol class="text-sm text-gray-600 space-y-1 list-decimal list-inside">
+                                    <li>Faire cuire la viande et la peau de bœuf jusqu'à ce qu'elles soient tendres.</li>
+                                    <li>Dans une marmite, chauffer l'huile de palme et ajouter le poisson fumé émietté et les crevettes.</li>
+                                    <li>Ajouter la viande cuite, puis les feuilles d'eru et les épinards.</li>
+                                    <li>Laisser mijoter à feu doux 15 à 20 minutes en remuant régulièrement, jusqu'à ce que les feuilles soient bien fondues.</li>
+                                    <li>Assaisonner et servir chaud avec du waterfufu.</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .tricolor-top {
+        border-top: 4px solid transparent;
+        border-image: linear-gradient(to right, #059669 0 33%, #dc2626 33% 66%, #facc15 66% 100%) 1;
+    }
+    .plat-card.highlighted {
+        outline: 3px solid #dc2626;
+        outline-offset: 2px;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var params = new URLSearchParams(window.location.search);
+    var platId = params.get('plat');
+    if (platId) {
+        var target = document.querySelector('.plat-card[data-plat="' + platId + '"]');
+        if (target) {
+            target.classList.add('highlighted');
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setTimeout(function () { target.classList.remove('highlighted'); }, 2500);
+        }
+    }
+});
+</script>
+{% endblock %}

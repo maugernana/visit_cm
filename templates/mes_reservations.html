@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mes Réservations - VisitCM{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-100">
+    <!-- Sidebar -->
+    <div class="fixed inset-y-0 left-0 w-64 bg-white shadow-lg overflow-y-auto">
+        <div class="flex items-center justify-center h-16 bg-emerald-600">
+            <span class="text-white text-2xl font-bold">VisitCM</span>
+        </div>
+        <nav class="mt-6">
+            <a href="/dashboard/" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">📊</span> Tableau de bord
+            </a>
+            <a href="/visite-virtuelle/" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">🗺️</span> Visite virtuelle
+            </a>
+            <a href="/reservation/" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">📅</span> Réservations
+            </a>
+            <a href="/mes-reservations/" class="flex items-center px-6 py-2 text-emerald-700 bg-emerald-50 border-r-4 border-emerald-600 font-medium">
+                <span class="mr-3">📋</span> Mes réservations
+            </a>
+            <a href="/planification-voyage/" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">✈️</span> Planifier un voyage
+            </a>
+            <a href="#" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">🔔</span> Notifications
+            </a>
+            <a href="#" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">⚙️</span> Paramètres
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="ml-64 p-8">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl font-bold text-gray-800 tricolor-top inline-block pt-2">Mes Réservations</h1>
+            <a href="/reservation/" class="bg-emerald-600 text-white px-6 py-3 rounded-lg hover:bg-emerald-700 font-medium">
+                Nouvelle Réservation
+            </a>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <table class="w-full text-sm">
+                <thead class="bg-gray-50 text-gray-500 text-left">
+                    <tr>
+                        <th class="px-6 py-4">Destination</th>
+                        <th class="px-6 py-4">Dates</th>
+                        <th class="px-6 py-4">Personnes</th>
+                        <th class="px-6 py-4">Montant</th>
+                        <th class="px-6 py-4">Paiement</th>
+                        <th class="px-6 py-4">Statut</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for reservation in reservations %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 font-medium text-gray-800">{{ reservation.site_name|default:reservation.site }}</td>
+                        <td class="px-6 py-4 text-gray-600">{{ reservation.date_arrivee }} → {{ reservation.date_depart }}</td>
+                        <td class="px-6 py-4 text-gray-600">{{ reservation.nb_personnes }}</td>
+                        <td class="px-6 py-4 text-gray-600">{{ reservation.montant|default:0 }} FCFA</td>
+                        <td class="px-6 py-4 text-gray-600">{{ reservation.get_methode_paiement_display|default:'-' }}</td>
+                        <td class="px-6 py-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-medium
+                                {% if reservation.statut == 'confirmee' %}bg-emerald-100 text-emerald-700
+                                {% elif reservation.statut == 'en_attente' %}bg-yellow-100 text-yellow-700
+                                {% else %}bg-red-100 text-red-700{% endif %}">
+                                {{ reservation.get_statut_display|default:'En cours' }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="px-6 py-20 text-center">
+                            <div class="text-5xl mb-4">🧳</div>
+                            <p class="text-gray-600 font-medium text-lg">Vous n'avez pas encore de réservation</p>
+                            <p class="text-gray-400 mt-2">Découvrez les merveilles du Cameroun et réservez votre première expérience.</p>
+                            <a href="/reservation/" class="mt-6 inline-block bg-emerald-600 text-white px-6 py-3 rounded-xl hover:bg-emerald-700">
+                                Faire une réservation
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .tricolor-top {
+        border-top: 4px solid transparent;
+        border-image: linear-gradient(to right, #059669 0 33%, #dc2626 33% 66%, #facc15 66% 100%) 1;
+    }
+</style>
+{% endblock %}

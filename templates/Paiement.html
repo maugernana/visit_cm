@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Paiement - VisitCM{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-100">
+    <!-- Sidebar -->
+    <div class="fixed inset-y-0 left-0 w-64 bg-white shadow-lg overflow-y-auto">
+        <div class="flex items-center justify-center h-16 bg-emerald-600">
+            <span class="text-white text-2xl font-bold">VisitCM</span>
+        </div>
+        <nav class="mt-6">
+            <a href="{% url 'dashboard' %}" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">📊</span> Tableau de bord
+            </a>
+            <a href="{% url 'visite_virtuelle' %}" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">🗺️</span> Visite virtuelle
+            </a>
+            <a href="{% url 'reservation' %}" class="flex items-center px-6 py-2 text-emerald-700 bg-emerald-50 border-r-4 border-emerald-600 font-medium">
+                <span class="mr-3">📅</span> Réservations
+            </a>
+            <a href="{% url 'mes_reservations' %}" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">📋</span> Mes réservations
+            </a>
+            <a href="{% url 'planification_voyage' %}" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">✈️</span> Planifier un voyage
+            </a>
+            <a href="#" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">🔔</span> Notifications
+            </a>
+            <a href="#" class="flex items-center px-6 py-2 text-gray-700 hover:bg-gray-200">
+                <span class="mr-3">⚙️</span> Paramètres
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="ml-64 p-8 max-w-3xl">
+        <h1 class="text-3xl font-bold text-gray-800 tricolor-top inline-block pt-2 mb-6">Paiement</h1>
+
+        <!-- Récapitulatif -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <h3 class="font-semibold text-gray-800 mb-3">Récapitulatif de la réservation</h3>
+           <div class="grid grid-cols-2 gap-y-2 text-sm">
+             <span class="text-gray-500">Destination</span><span class="text-gray-800 font-medium text-right">{{ reservation.site_name }}</span>
+            <span class="text-gray-500">Dates</span><span class="text-gray-800 font-medium text-right">{{ reservation.date_arrivee }} → {{ reservation.date_depart }}</span>
+             <span class="text-gray-500">Personnes</span><span class="text-gray-800 font-medium text-right">{{ reservation.nb_personnes }}</span>
+             <span class="text-gray-500">Hébergement</span><span class="text-gray-800 font-medium text-right">{{ reservation.hebergement|default:"—" }}</span>
+        </div>
+             <div class="flex justify-between items-center border-t mt-3 pt-3">
+                <span class="font-semibold text-gray-800">Total à payer</span>
+                <span class="font-bold text-emerald-600 text-lg">{{ reservation.montant }} FCFA</span>
+            </div>
+
+        <!-- Choix du moyen de paiement -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h3 class="font-semibold text-gray-800 mb-4">Choisissez votre moyen de paiement</h3>
+            <div class="grid grid-cols-2 gap-4 mb-5">
+                <button type="button" class="payment-option border-2 border-gray-200 rounded-lg p-4 text-left hover:border-orange-400" data-method="orange">
+                    <div class="w-10 h-10 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold mb-2">OM</div>
+                    <p class="font-medium text-gray-800">Orange Money</p>
+                    <p class="text-xs text-gray-500">Paiement mobile Orange</p>
+                </button>
+                <button type="button" class="payment-option border-2 border-gray-200 rounded-lg p-4 text-left hover:border-yellow-400" data-method="mtn">
+                    <div class="w-10 h-10 rounded-full bg-yellow-400 text-black flex items-center justify-center font-bold mb-2">MoMo</div>
+                    <p class="font-medium text-gray-800">MTN Mobile Money</p>
+                    <p class="text-xs text-gray-500">Paiement mobile MTN</p>
+                </button>
+            </div>
+
+            <div id="phone-section" class="hidden mb-5">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Numéro de téléphone <span id="method-label"></span></label>
+                <input id="phone-input" type="tel" placeholder="6XX XXX XXX" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <p class="text-xs text-gray-400 mt-1">Vous recevrez une demande de confirmation sur ce numéro (simulation).</p>
+            </div>
+
+            <button id="pay-btn" disabled class="w-full bg-gray-300 text-white py-3 rounded-lg font-medium cursor-not-allowed">
+                Payer maintenant
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Overlay traitement -->
+<div id="processing-overlay" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-8 text-center max-w-sm">
+        <div class="spinner mx-auto mb-4"></div>
+        <p class="font-medium text-gray-800" id="processing-text">Traitement du paiement en cours…</p>
+        <p class="text-sm text-gray-500 mt-1">Veuillez confirmer la transaction sur votre téléphone.</p>
+    </div>
+</div>
+
+<!-- Overlay succès -->
+<div id="success-overlay" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-8 text-center max-w-sm">
+        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-4">✓</div>
+        <h3 class="text-xl font-bold text-gray-800">Paiement confirmé</h3>
+        <p class="text-sm text-gray-500 mt-2">Transaction <span id="txn-id" class="font-mono"></span></p>
+        <p class="text-sm text-gray-600 mt-2">Votre réservation est confirmée. Un récapitulatif vous a été envoyé.</p>
+        <a href="{% url 'mes_reservations' %}" class="block mt-5 bg-emerald-600 text-white py-2.5 rounded-lg font-medium hover:bg-emerald-700">Voir mes réservations</a>
+    </div>
+</div>
+
+<style>
+    .tricolor-top {
+        border-top: 4px solid transparent;
+        border-image: linear-gradient(to right, #059669 0 33%, #dc2626 33% 66%, #facc15 66% 100%) 1;
+    }
+    .payment-option.selected { border-color: #059669; background: #ecfdf5; }
+    #processing-overlay.flex, #success-overlay.flex { display: flex; }
+    .spinner {
+        width: 40px; height: 40px;
+        border: 4px solid #e5e7eb;
+        border-top-color: #059669;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+<script>
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    var selectedMethod = null;
+    var payBtn = document.getElementById('pay-btn');
+    var phoneSection = document.getElementById('phone-section');
+    var phoneInput = document.getElementById('phone-input');
+    var methodLabel = document.getElementById('method-label');
+
+    function refreshButton() {
+        var ready = selectedMethod && phoneInput.value.trim().length >= 8;
+        payBtn.disabled = !ready;
+        payBtn.className = ready
+            ? 'w-full bg-emerald-600 text-white py-3 rounded-lg font-medium hover:bg-emerald-700'
+            : 'w-full bg-gray-300 text-white py-3 rounded-lg font-medium cursor-not-allowed';
+    }
+
+    document.querySelectorAll('.payment-option').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('.payment-option').forEach(function (b) { b.classList.remove('selected'); });
+            btn.classList.add('selected');
+            selectedMethod = btn.getAttribute('data-method');
+            methodLabel.textContent = selectedMethod === 'orange' ? '(Orange Money)' : '(MTN Mobile Money)';
+            phoneSection.classList.remove('hidden');
+            refreshButton();
+        });
+    });
+    phoneInput.addEventListener('input', refreshButton);
+
+    payBtn.addEventListener('click', function () {
+        if (payBtn.disabled) return;
+        var processingOverlay = document.getElementById('processing-overlay');
+        var successOverlay = document.getElementById('success-overlay');
+        document.getElementById('processing-text').textContent =
+            'Traitement du paiement via ' + (selectedMethod === 'orange' ? 'Orange Money' : 'MTN Mobile Money') + ' en cours…';
+        processingOverlay.classList.remove('hidden');
+        processingOverlay.classList.add('flex');
+
+        fetch("{% url 'traiter_paiement' reservation.id %}", {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+            body: JSON.stringify({ methode: selectedMethod, telephone: phoneInput.value.trim() }),
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            processingOverlay.classList.add('hidden');
+            processingOverlay.classList.remove('flex');
+            if (data.error) { alert(data.error); return; }
+            document.getElementById('txn-id').textContent = data.transaction_id;
+            successOverlay.classList.remove('hidden');
+            successOverlay.classList.add('flex');
+        })
+        .catch(function () {
+            processingOverlay.classList.add('hidden');
+            processingOverlay.classList.remove('flex');
+            alert('Une erreur est survenue, veuillez réessayer.');
+        });
+    });
+});
+</script>
+{% endblock %}

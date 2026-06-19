@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Cameroon Tourism</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-slate-100 min-h-screen flex">
+
+    <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col justify-between hidden md:flex">
+        <div>
+            <div class="p-6 border-b border-slate-800 text-center">
+                <h1 class="text-xl font-bold text-white tracking-wide">Cameroon Tourism</h1>
+                <span class="text-xs text-emerald-400 font-medium">Espace Privé</span>
+            </div>
+            <nav class="p-4 space-y-2">
+                <a href="#" class="flex items-center px-4 py-3 text-white bg-emerald-600 rounded-lg transition font-medium">
+                    📊 Tableau de bord
+                </a>
+                <a href="#" class="flex items-center px-4 py-3 hover:bg-slate-800 hover:text-white rounded-lg transition">
+                    🌍 Circuits & Sites
+                </a>
+                <a href="#" class="flex items-center px-4 py-3 hover:bg-slate-800 hover:text-white rounded-lg transition">
+                    📅 Réservations
+                </a>
+                <a href="#" class="flex items-center px-4 py-3 hover:bg-slate-800 hover:text-white rounded-lg transition">
+                    💬 Messagerie
+                </a>
+            </nav>
+        </div>
+        <div class="p-4 border-t border-slate-800">
+            <a href="{% url 'guide_touristique:logout' %}" class="flex items-center px-4 py-3 text-red-400 hover:bg-red-500/10 rounded-lg transition font-medium">
+                🚪 Se déconnecter
+            </a>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col min-w-0">
+        
+        <header class="bg-white h-16 shadow-sm border-b border-slate-200 flex items-center justify-between px-6">
+            <div class="text-lg font-semibold text-slate-800">Vue d'ensemble</div>
+            <div class="flex items-center gap-4">
+                <span class="text-sm bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full font-medium">
+                    {% if user.is_guide %} 🎖️ Guide Local {% else %} 🧳 Voyageur {% endif %}
+                </span>
+                <span class="font-medium text-slate-700">{{ user.username }}</span>
+            </div>
+        </header>
+
+        <div class="p-6 space-y-6 overflow-y-auto flex-1">
+            
+            <div class="bg-emerald-700 text-white p-6 rounded-2xl shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold">Mbolo, {{ user.first_name|default:user.username }} ! 👋</h2>
+                    <p class="text-emerald-100 mt-1">Heureux de vous revoir. Prêt à organiser ou découvrir de nouvelles aventures au Cameroun ?</p>
+                </div>
+               {% if user.is_guide %}
+<a href="{% url 'guide_touristique:creer_circuit' %}" class="bg-white text-emerald-700 hover:bg-emerald-50 font-semibold px-4 py-2 rounded-xl transition shadow cursor-pointer">
+    + Créer un circuit
+</a>
+{% endif %}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500 uppercase">Circuits Actifs</p>
+                        <p class="text-3xl font-bold text-slate-800 mt-1">12</p>
+                    </div>
+                    <div class="text-3xl p-3 bg-emerald-50 rounded-xl">🗺️</div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500 uppercase">Réservations validées</p>
+                        <p class="text-3xl font-bold text-slate-800 mt-1">34</p>
+                    </div>
+                    <div class="text-3xl p-3 bg-blue-50 rounded-xl">📅</div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500 uppercase">Avis / Notes</p>
+                        <p class="text-3xl font-bold text-slate-800 mt-1">4.9 <span class="text-sm font-normal text-slate-400">/5</span></p>
+                    </div>
+                    <div class="text-3xl p-3 bg-amber-50 rounded-xl">⭐</div>
+                </div>
+            </div>
+
+           <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+    <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-800 text-lg">
+            {% if user.is_guide %} Vos circuits proposés {% else %} Circuits touristiques disponibles {% endif %}
+        </h3>
+    </div>
+    <div class="divide-y divide-slate-100">
+        
+        <!-- Si l'utilisateur est un Guide -->
+        {% if user.is_guide %}
+            {% for circuit in mes_circuits %}
+            <div class="p-4 sm:p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:bg-slate-50 transition">
+                <div>
+                    <h4 class="font-semibold text-slate-800">{{ circuit.titre }}</h4>
+                    <p class="text-sm text-slate-500">{{ circuit.lieu }} — <span class="font-medium text-slate-700">{{ circuit.prix }} FCFA</span></p>
+                </div>
+                {% if circuit.est_valide %}
+                    <span class="px-3 py-1 text-xs font-semibold bg-green-100 text-green-700 rounded-full">En ligne / Validé</span>
+                {% else %}
+                    <span class="px-3 py-1 text-xs font-semibold bg-amber-100 text-amber-700 rounded-full">⏳ En attente de validation</span>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p class="p-6 text-sm text-slate-500">Vous n'avez pas encore proposé de circuit.</p>
+            {% endfor %}
+
+        <!-- Si l'utilisateur est un Voyageur/Touriste -->
+        {% else %}
+            {% for circuit in circuits_valides %}
+            <div class="p-4 sm:p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:bg-slate-50 transition">
+                <div>
+                    <h4 class="font-semibold text-slate-800">{{ circuit.titre }}</h4>
+                    <p class="text-sm text-slate-500">{{ circuit.lieu }} ({{ circuit.duree }})</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span class="text-sm font-bold text-emerald-600">{{ circuit.prix }} FCFA</span>
+                    <span class="px-3 py-1 text-xs font-semibold bg-green-100 text-green-700 rounded-full">Disponible</span>
+                </div>
+            </div>
+            {% empty %}
+            <p class="p-6 text-sm text-slate-500">Aucun circuit officiel n'est disponible pour le moment.</p>
+            {% endfor %}
+        {% endif %}
+        
+            </div>
+    </div>
+        
+    </main>
+
+</body>
+</html>

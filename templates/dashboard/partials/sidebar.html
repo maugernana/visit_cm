@@ -1,0 +1,36 @@
+<aside class="w-64 bg-white shadow-lg p-4">
+    <nav>
+        <ul>
+            <li class="mb-4">
+                <a href="{% url 'dashboard' %}" class="flex items-center text-gray-700 hover:text-emerald-600">
+                    <img src="{% static 'images/icons/home.png' %}" alt="Home" class="h-6 w-6 mr-2">
+                    Accueil
+                </a>
+            </li>
+            <li class="mb-4">
+                <a href="{% url 'destinations' %}" class="flex items-center text-gray-700 hover:text-emerald-600">
+                    <img src="{% static 'images/icons/location.png' %}" alt="Destinations" class="h-6 w-6 mr-2">
+                    Destinations
+                </a>
+            </li>
+            <li class="mb-4">
+                <a href="{% url 'bookings' %}" class="flex items-center text-gray-700 hover:text-emerald-600">
+                    <img src="{% static 'images/icons/booking.png' %}" alt="Bookings" class="h-6 w-6 mr-2">
+                    Réservations
+                </a>
+            </li>
+            <li class="mb-4">
+                <a href="{% url 'statistics' %}" class="flex items-center text-gray-700 hover:text-emerald-600">
+                    <img src="{% static 'images/icons/chart.png' %}" alt="Statistics" class="h-6 w-6 mr-2">
+                    Statistiques
+                </a>
+            </li>
+            <li class="mb-4">
+                <a href="{% url 'settings' %}" class="flex items-center text-gray-700 hover:text-emerald-600">
+                    <img src="{% static 'images/icons/settings.png' %}" alt="Settings" class="h-6 w-6 mr-2">
+                    Paramètres
+                </a>
+            </li>
+        </ul>
+    </nav>
+</aside>
